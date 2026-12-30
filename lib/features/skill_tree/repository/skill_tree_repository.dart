@@ -14,8 +14,17 @@ class SkillTreeRepository {
   Future<List<SkillTreeModel>> getAllTrees() =>
       isar.skillTreeModels.where().findAll();
 
-  Future<void> saveTree(SkillTreeModel tree) async {
-    await isar.writeTxn(() => isar.skillTreeModels.put(tree));
+  Future<Id> saveTree(SkillTreeModel tree) async {
+    return isar.writeTxn(() => isar.skillTreeModels.put(tree));
+  }
+
+  Future<void> deleteTreeById(Id id) async {
+    await isar.writeTxn(() async {
+      await isar.skillTreeModels.delete(id);
+    });
+    if (kDebugMode) {
+      debugPrint('deleted tree id=$id');
+    }
   }
 
   Future<void> deleteTree(String treeName) async {
@@ -24,7 +33,7 @@ class SkillTreeRepository {
     });
 
     if (kDebugMode) {
-      debugPrint("deleted tree $treeName");
+      debugPrint('deleted tree $treeName');
     }
   }
 }

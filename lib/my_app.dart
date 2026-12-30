@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:libre_skill_tree/core/constants/app_colors.dart';
 import 'package:libre_skill_tree/features/home/home_screen.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_bloc.dart';
+import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_event.dart';
+import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_state.dart';
 import 'package:libre_skill_tree/features/skill_tree/repository/skill_tree_repository.dart';
 import 'package:libre_skill_tree/features/skill_tree/screens/skill_tree_screen.dart';
 
@@ -16,8 +18,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  int currentPageIndex = 0;
-
   @override
   Widget build(BuildContext context) {
     final SkillTreeRepository repository = widget.repository;
@@ -29,7 +29,13 @@ class _MyAppState extends State<MyApp> {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'Inter'),
+        theme: ThemeData(
+          fontFamily: 'Inter',
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AppColors.accentOrange,
+            brightness: Brightness.dark,
+          ),
+        ),
         home: AppNavigation(repository: repository),
       ),
     );
@@ -53,37 +59,58 @@ class _AppNavigationState extends State<AppNavigation> {
       const HomeScreen(),
       SkillTreeScreen(repository: widget.repository),
     ];
-    return Scaffold(
-      body: screens[currentPageIndex],
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: AppColors.appBackground,
-        indicatorColor: Colors.deepOrangeAccent,
-        selectedIndex: currentPageIndex,
-        onDestinationSelected: (index) =>
-            setState(() => currentPageIndex = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined, color: Colors.blueGrey),
-            selectedIcon: Icon(Icons.home, color: Colors.white),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.account_tree_outlined, color: Colors.blueGrey),
-            selectedIcon: Icon(Icons.account_tree, color: Colors.white),
-            label: 'Skill tree',
-          ),
-        ],
-        labelTextStyle: const WidgetStateProperty<TextStyle>.fromMap(
-          <WidgetStatesConstraint, TextStyle>{
-            WidgetState.selected: TextStyle(
-              color: Colors.deepOrangeAccent,
-              fontWeight: FontWeight.bold,
+    return BlocListener<SkillTreeBloc, SkillTreeState>(
+      listenWhen: (previous, current) =>
+          current.message != null && current.revision != previous.revision,
+      listener: (context, state) {
+        final message = state.message;
+        if (message == null) return;
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: state.isErrorMessage
+                ? Colors.redAccent
+                : AppColors.surfaceElevated,
+            content: Text(
+              message,
+              style: const TextStyle(color: Colors.white),
             ),
-            WidgetState.any: TextStyle(
-              color: Colors.blueGrey,
-              fontWeight: FontWeight.bold,
+          ),
+        );
+        context.read<SkillTreeBloc>().add(ClearNotification());
+      },
+      child: Scaffold(
+        body: screens[currentPageIndex],
+        bottomNavigationBar: NavigationBar(
+          backgroundColor: AppColors.appBackground,
+          indicatorColor: Colors.deepOrangeAccent,
+          selectedIndex: currentPageIndex,
+          onDestinationSelected: (index) =>
+              setState(() => currentPageIndex = index),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined, color: Colors.blueGrey),
+              selectedIcon: Icon(Icons.home, color: Colors.white),
+              label: 'Home',
             ),
-          },
+            NavigationDestination(
+              icon: Icon(Icons.account_tree_outlined, color: Colors.blueGrey),
+              selectedIcon: Icon(Icons.account_tree, color: Colors.white),
+              label: 'Skill tree',
+            ),
+          ],
+          labelTextStyle: const WidgetStateProperty<TextStyle>.fromMap(
+            <WidgetStatesConstraint, TextStyle>{
+              WidgetState.selected: TextStyle(
+                color: Colors.deepOrangeAccent,
+                fontWeight: FontWeight.bold,
+              ),
+              WidgetState.any: TextStyle(
+                color: Colors.blueGrey,
+                fontWeight: FontWeight.bold,
+              ),
+            },
+          ),
         ),
       ),
     );

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:graphx/graphx.dart';
 import 'package:libre_skill_tree/core/constants/app_colors.dart';
@@ -5,20 +7,32 @@ import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dar
 
 typedef OnSkillNodeTap = void Function(String nodeId);
 
+class SkillTreeSceneController {
+  SkillTreeScene? _scene;
+
+  void _attach(SkillTreeScene scene) {
+    _scene = scene;
+  }
+
+  void zoomBy(double factor) => _scene?.zoomBy(factor);
+  void resetView() => _scene?.resetView();
+}
+
 class SkillTreeScene extends GSprite {
   final SkillTreeModel tree;
   final OnSkillNodeTap onNodeTap;
   final bool enableZoom;
   final double initialCameraScale;
-
-  double initialDistance = 0;
-  double initialScale = 1.0;
+  final String? highlightNodeId;
+  final SkillTreeSceneController? controller;
 
   SkillTreeScene(
     this.tree, {
     required this.onNodeTap,
     this.enableZoom = true,
-    this.initialCameraScale = 0.6,
+    this.initialCameraScale = 0.72,
+    this.highlightNodeId,
+    this.controller,
   });
 
   late GSprite camera;
@@ -27,25 +41,51 @@ class SkillTreeScene extends GSprite {
 
   @override
   void addedToStage() {
+    controller?._attach(this);
+
     camera = addChild(GSprite());
-    // Note: To ensure lines are UNDER nodes, add edgesLayer first
+    // Draw edges below nodes.
     edgesLayer = camera.addChild(GSprite());
     nodesLayer = camera.addChild(GSprite());
 
     camera.scale = initialCameraScale;
     buildNodes();
     buildEdges();
-    Future.microtask(_centerRoot);
+    Future.microtask(_centerTree);
     _enablePanAndZoom();
   }
 
+  void zoomBy(double factor) {
+    if (stage == null) return;
+    final oldScale = camera.scale;
+    final newScale = (oldScale * factor).clamp(0.25, 2.5);
+    if (newScale == oldScale) return;
+
+    // Zoom around viewport center.
+    final cx = stage!.stageWidth / 2;
+    final cy = stage!.stageHeight / 2;
+    final ratio = newScale / oldScale;
+    camera.x = cx - (cx - camera.x) * ratio;
+    camera.y = cy - (cy - camera.y) * ratio;
+    camera.scale = newScale;
+  }
+
+  void resetView() {
+    camera.scale = initialCameraScale;
+    _centerTree();
+  }
+
   void buildNodes() {
-    for (var skill in tree.nodes) {
+    for (final skill in tree.nodes) {
       final node = nodesLayer.addChild(
         SkillNode(
           nodeId: skill.id,
           label: skill.title,
           level: skill.level,
+          locked: skill.locked,
+          checklistDone: skill.checklist.where((item) => item.done).length,
+          checklistTotal: skill.checklist.length,
+          highlight: highlightNodeId == skill.id,
           onNodeTap: onNodeTap,
         ),
       );
@@ -56,36 +96,91 @@ class SkillTreeScene extends GSprite {
   }
 
   void buildEdges() {
-    for (var edge in tree.edges) {
-      final from = nodesLayer.getChildByName(edge.fromNodeId) as GDisplayObject;
-      final to = nodesLayer.getChildByName(edge.toNodeId) as GDisplayObject;
-      drawLine(from, to);
+    final nodeMap = <String, SkillNodeModel>{
+      for (final node in tree.nodes) node.id: node,
+    };
+
+    for (final edge in tree.edges) {
+      final fromObj = nodesLayer.getChildByName(edge.fromNodeId);
+      final toObj = nodesLayer.getChildByName(edge.toNodeId);
+      final fromModel = nodeMap[edge.fromNodeId];
+      final toModel = nodeMap[edge.toNodeId];
+      if (fromObj == null || toObj == null || fromModel == null || toModel == null) {
+        continue;
+      }
+      _drawEdge(fromObj, toObj, fromModel, toModel);
     }
   }
 
-  void drawLine(GDisplayObject a, GDisplayObject b) {
+  void _drawEdge(
+    GDisplayObject a,
+    GDisplayObject b,
+    SkillNodeModel fromModel,
+    SkillNodeModel toModel,
+  ) {
     final edge = edgesLayer.addChild(GShape());
+    final isLockedTarget = tree.enforceLocks && toModel.locked;
+    final lineColor = isLockedTarget
+        ? AppColors.lockedBorder.withValues(alpha: 0.55)
+        : AppColors.levelColor(fromModel.level).withValues(alpha: 0.9);
+
     edge.graphics
-        .lineStyle(3, Colors.deepOrangeAccent)
+        .lineStyle(isLockedTarget ? 2.5 : 3.5, lineColor)
         .moveTo(a.x, a.y)
         .lineTo(b.x, b.y)
         .endFill();
+
+    // Small arrowhead pointing toward the dependent node to clarify DAG direction.
+    final dx = b.x - a.x;
+    final dy = b.y - a.y;
+    final dist = math.sqrt(dx * dx + dy * dy);
+    if (dist > 60) {
+      final ux = dx / dist;
+      final uy = dy / dist;
+      final tipX = b.x - ux * 46;
+      final tipY = b.y - uy * 46;
+      final arrowSize = isLockedTarget ? 7.0 : 9.0;
+      final px = -uy * arrowSize * 0.65;
+      final py = ux * arrowSize * 0.65;
+
+      edge.graphics
+          .beginFill(lineColor)
+          .moveTo(tipX, tipY)
+          .lineTo(tipX - ux * arrowSize + px, tipY - uy * arrowSize + py)
+          .lineTo(tipX - ux * arrowSize - px, tipY - uy * arrowSize - py)
+          .lineTo(tipX, tipY)
+          .endFill();
+    }
   }
 
-  void _centerRoot() {
+  void _centerTree() {
     if (stage == null || stage!.stageWidth <= 0) {
-      stage!.onEnterFrame.addOnce((_) => _centerRoot());
+      stage?.onEnterFrame.addOnce((_) => _centerTree());
       return;
     }
 
-    final rootNode = tree.nodes.firstWhere(
-      (n) => n.id == "root",
-      orElse: () =>
-          tree.nodes.isNotEmpty ? tree.nodes.first : SkillNodeModel(x: 0, y: 0),
-    );
+    if (tree.nodes.isEmpty) {
+      camera.x = stage!.stageWidth / 2;
+      camera.y = stage!.stageHeight / 2;
+      return;
+    }
 
-    camera.x = stage!.stageWidth / 2 - rootNode.x;
-    camera.y = stage!.stageHeight / 2 - rootNode.y;
+    double minX = tree.nodes.first.x;
+    double maxX = tree.nodes.first.x;
+    double minY = tree.nodes.first.y;
+    double maxY = tree.nodes.first.y;
+    for (final node in tree.nodes) {
+      if (node.x < minX) minX = node.x;
+      if (node.x > maxX) maxX = node.x;
+      if (node.y < minY) minY = node.y;
+      if (node.y > maxY) maxY = node.y;
+    }
+
+    final centerX = (minX + maxX) / 2;
+    final centerY = (minY + maxY) / 2;
+
+    camera.x = stage!.stageWidth / 2 - centerX * camera.scale;
+    camera.y = stage!.stageHeight / 2 - centerY * camera.scale;
   }
 
   void _enablePanAndZoom() {
@@ -111,16 +206,16 @@ class SkillTreeScene extends GSprite {
         lastY = e.stageY;
       }
     });
+
     stage!.onMouseUp.add((e) {
       isDragging = false;
-      initialDistance = 0;
     });
+
     stage!.onMouseScroll.add((e) {
       if (!enableZoom) return;
       final double delta = e.scrollDelta.y;
       final double scaleAmount = delta > 0 ? 0.9 : 1.1;
-      camera.scale *= scaleAmount;
-      camera.scale = (camera.scale * scaleAmount).clamp(0.1, 2.0);
+      zoomBy(scaleAmount);
     });
   }
 }
@@ -129,7 +224,13 @@ class SkillNode extends GSprite {
   final String nodeId;
   final String label;
   final int level;
+  final bool locked;
+  final int checklistDone;
+  final int checklistTotal;
+  final bool highlight;
   final OnSkillNodeTap onNodeTap;
+
+  late GShape glowRing;
   late GShape bg;
 
   SkillNode({
@@ -137,121 +238,254 @@ class SkillNode extends GSprite {
     required this.label,
     required this.level,
     required this.onNodeTap,
+    this.locked = false,
+    this.checklistDone = 0,
+    this.checklistTotal = 0,
+    this.highlight = false,
   });
 
   @override
   void addedToStage() {
-    Color ringColor;
-    String levelName;
-    if (level == 0) {
-      levelName = "Root";
-      ringColor = AppColors.rootRing;
-    } else if (level == 1) {
-      levelName = "Rookie";
-      ringColor = AppColors.rookieRing;
-    } else if (level == 2) {
-      levelName = "Veteran";
-      ringColor = AppColors.veteranRing;
-    } else {
-      levelName = "Master";
-      ringColor = AppColors.masterRing;
+    const double ringRadius = 40;
+    final primaryColor = locked ? AppColors.lockedBorder : AppColors.levelColor(level);
+    final accentColor = locked ? AppColors.lockedFill : AppColors.levelAccent(level);
+    final levelName = locked ? 'Locked' : AppColors.levelLabel(level);
+
+    // Soft outer glow behind unlocked nodes (stronger for Veteran/Master).
+    glowRing = addChild(GShape());
+    if (!locked) {
+      final glowAlpha = level >= 3 ? 0.36 : level == 2 ? 0.28 : 0.18;
+      glowRing.graphics
+          .beginGradientFill(
+            GradientType.radial,
+            [
+              accentColor.withValues(alpha: glowAlpha),
+              primaryColor.withValues(alpha: 0.0),
+            ],
+          )
+          .drawCircle(0, 0, ringRadius + 20)
+          .endFill();
     }
-    final double ringRadius = 38;
-    // Background circle
+
+    // Distinct shape per level with gradient fill.
     bg = addChild(GShape());
-    bg.graphics.beginFill(ringColor).drawCircle(0, 0, ringRadius).endFill();
-    if (kDebugMode) {
-      debugPrint("w:${stage!.stageWidth} h:${stage!.stageHeight}");
-    }
     bg.graphics
-        .beginFill(AppColors.appBackground)
-        .drawCircle(0, -9, ringRadius - 11);
+        .beginGradientFill(
+          GradientType.linear,
+          [accentColor, primaryColor],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+    _drawLevelShape(bg.graphics, level, ringRadius, locked);
+    bg.graphics.endFill();
+
+    // Inner dark badge core so level text is crisp.
+    bg.graphics
+        .beginFill(locked ? AppColors.lockedFill : AppColors.backgroundDark)
+        .drawCircle(0, 0, ringRadius - 10)
+        .endFill();
+
+    bg.graphics
+        .lineStyle(2, accentColor.withValues(alpha: locked ? 0.5 : 0.85))
+        .drawCircle(0, 0, ringRadius - 10)
+        .endFill();
 
     final levelText = addChild(
       GText(
         text: levelName,
-        textStyle: const TextStyle(
+        textStyle: TextStyle(
           fontFamily: 'Oxanium',
-          color: Colors.amber,
-          fontSize: 16,
+          color: locked ? AppColors.textSecondary : accentColor,
+          fontSize: locked ? 12 : 13,
           fontWeight: FontWeight.bold,
         ),
       ),
     );
     levelText.alignPivot();
-    levelText.y = -10;
+    levelText.y = 0;
 
-    String formatLabel(String text) {
-      if (text.length <= 15) return text;
-
-      final List<String> words = text.split(' ');
-      String result = '';
-      String currentLine = '';
-
-      for (String word in words) {
-        // If adding the word exceeds 9, move currentLine to result and start new
-        if ((currentLine + word).length > 9) {
-          if (currentLine.isNotEmpty) {
-            result += '${currentLine.trim()}\n';
-            currentLine = '';
-          }
-
-          // If a single word is longer than 9, force wrap it
-          String tempWord = word;
-          while (tempWord.length > 9) {
-            result += '${tempWord.substring(0, 9)}\n';
-            tempWord = tempWord.substring(9);
-          }
-          currentLine = '$tempWord ';
-        } else {
-          currentLine += '$word ';
-        }
-      }
-      result += currentLine.trim();
-      return result;
-    }
-
-    final formattedLabel = formatLabel(label);
+    final formattedLabel = _formatLabel(label);
     final nodeNameText = addChild(
       GText(
         text: formattedLabel,
-        textStyle: const TextStyle(
+        textStyle: TextStyle(
           backgroundColor: AppColors.appBackground,
           fontFamily: 'Oxanium',
-          color: Colors.amber,
-          fontSize: 14,
+          color: locked ? AppColors.textSecondary : AppColors.accentAmber,
+          fontSize: 13,
           fontWeight: FontWeight.bold,
         ),
       ),
     );
     nodeNameText.alignPivot();
-    nodeNameText.y = 55;
+    nodeNameText.y = 56;
+
+    if (checklistTotal > 0) {
+      final badgeText = addChild(
+        GText(
+          text: '$checklistDone/$checklistTotal',
+          textStyle: TextStyle(
+            backgroundColor: AppColors.surfaceCard,
+            fontFamily: 'Inter',
+            color: checklistDone == checklistTotal
+                ? AppColors.veteranRing
+                : AppColors.textSecondary,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      );
+      badgeText.alignPivot();
+      badgeText.y = 56 + nodeNameText.height / 2 + 12;
+    }
 
     mouseEnabled = true;
-
-    onMouseOver.add((_) => bg.alpha = 0.7);
+    onMouseOver.add((_) => bg.alpha = 0.82);
     onMouseOut.add((_) => bg.alpha = 1.0);
+    onMouseDown.add((_) => onNodeTap(nodeId));
 
-    onMouseDown.add((e) {
-      onNodeTap(nodeId);
-    });
-
-    _pulse();
+    if (highlight) {
+      _playLevelUpBurst();
+    } else if (!locked) {
+      _pulseGlow();
+    }
   }
 
-  void _pulse() {
-    bg.tween(
-      duration: 1,
-      scaleX: 1.15,
-      scaleY: 1.15,
+  void _drawLevelShape(
+    Graphics graphics,
+    int level,
+    double radius,
+    bool isLocked,
+  ) {
+    if (isLocked || level == 1) {
+      graphics.drawCircle(0, 0, radius);
+      return;
+    }
+    if (level == 0) {
+      // Root: rounded diamond/octagon feel
+      _drawRegularPolygon(graphics, 8, radius + 1, math.pi / 8);
+      return;
+    }
+    if (level == 2) {
+      // Veteran: crisp hexagon
+      _drawRegularPolygon(graphics, 6, radius + 3, -math.pi / 2);
+      return;
+    }
+    // Master: 8-point star crown badge
+    _drawStar(graphics, 8, radius + 6, radius - 2);
+  }
+
+  void _drawRegularPolygon(
+    Graphics graphics,
+    int sides,
+    double radius,
+    double startAngle,
+  ) {
+    for (int i = 0; i <= sides; i++) {
+      final angle = startAngle + (2 * math.pi * i) / sides;
+      final px = math.cos(angle) * radius;
+      final py = math.sin(angle) * radius;
+      if (i == 0) {
+        graphics.moveTo(px, py);
+      } else {
+        graphics.lineTo(px, py);
+      }
+    }
+  }
+
+  void _drawStar(
+    Graphics graphics,
+    int points,
+    double outerRadius,
+    double innerRadius,
+  ) {
+    final total = points * 2;
+    for (int i = 0; i <= total; i++) {
+      final r = i.isEven ? outerRadius : innerRadius;
+      final angle = -math.pi / 2 + (math.pi * i) / points;
+      final px = math.cos(angle) * r;
+      final py = math.sin(angle) * r;
+      if (i == 0) {
+        graphics.moveTo(px, py);
+      } else {
+        graphics.lineTo(px, py);
+      }
+    }
+  }
+
+  String _formatLabel(String text) {
+    if (text.length <= 15) return text;
+
+    final List<String> words = text.split(' ');
+    String result = '';
+    String currentLine = '';
+
+    for (final String word in words) {
+      if ((currentLine + word).length > 11) {
+        if (currentLine.isNotEmpty) {
+          result += '${currentLine.trim()}\n';
+          currentLine = '';
+        }
+
+        String tempWord = word;
+        while (tempWord.length > 11) {
+          result += '${tempWord.substring(0, 11)}\n';
+          tempWord = tempWord.substring(11);
+        }
+        currentLine = '$tempWord ';
+      } else {
+        currentLine += '$word ';
+      }
+    }
+    result += currentLine.trim();
+    return result;
+  }
+
+  void _playLevelUpBurst() {
+    scaleX = 0.88;
+    scaleY = 0.88;
+    glowRing.scaleX = 0.7;
+    glowRing.scaleY = 0.7;
+    tween(
+      duration: 0.35,
+      scaleX: 1.12,
+      scaleY: 1.12,
+      ease: GEase.easeOutBack,
+      onComplete: () {
+        tween(
+          duration: 0.25,
+          scaleX: 1.0,
+          scaleY: 1.0,
+          ease: GEase.easeInOut,
+          onComplete: _pulseGlow,
+        );
+      },
+    );
+    glowRing.tween(
+      duration: 0.45,
+      scaleX: 1.45,
+      scaleY: 1.45,
+      ease: GEase.easeOut,
+      onComplete: () {
+        glowRing.tween(duration: 0.4, scaleX: 1.0, scaleY: 1.0);
+      },
+    );
+  }
+
+  void _pulseGlow() {
+    final targetScale = level >= 3 ? 1.18 : 1.1;
+    glowRing.tween(
+      duration: 1.3,
+      scaleX: targetScale,
+      scaleY: targetScale,
       ease: GEase.easeInOut,
       onComplete: () {
-        bg.tween(
-          duration: 1,
-          scaleX: 1,
-          scaleY: 1,
+        glowRing.tween(
+          duration: 1.3,
+          scaleX: 1.0,
+          scaleY: 1.0,
           ease: GEase.easeInOut,
-          onComplete: _pulse,
+          onComplete: _pulseGlow,
         );
       },
     );

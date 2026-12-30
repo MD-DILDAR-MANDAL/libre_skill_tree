@@ -4,12 +4,22 @@ enum SkillTreeStateStatus { initial, loading, loaded, error }
 
 class SkillTreeState {
   SkillTreeState({
+    List<SkillTreeModel>? trees,
     this.activeTree,
     this.status = SkillTreeStateStatus.initial,
     this.exception,
-  });
+    this.message,
+    this.isErrorMessage = false,
+    this.lastLeveledUpNodeId,
+    this.revision = 0,
+  }) : trees = List<SkillTreeModel>.from(trees ?? const <SkillTreeModel>[]);
 
+  final List<SkillTreeModel> trees;
   final SkillTreeModel? activeTree;
   final SkillTreeStateStatus status;
   final Exception? exception;
+  final String? message;
+  final bool isErrorMessage;
+  final String? lastLeveledUpNodeId;
+  final int revision;
 }
