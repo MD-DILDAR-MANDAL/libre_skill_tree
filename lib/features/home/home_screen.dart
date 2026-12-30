@@ -13,6 +13,7 @@ import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_state.dart'
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_graph.dart';
 import 'package:libre_skill_tree/features/skill_tree/graphx/skill_tree_graphics.dart';
 import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dart';
+import 'package:libre_skill_tree/features/skill_tree/widgets/community_gallery_sheet.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/node_detail_sheet.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/tree_dialogs.dart';
 import 'package:path_provider/path_provider.dart';
@@ -33,6 +34,142 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     context.read<SkillTreeBloc>().add(LoadInitialTreeData());
+  }
+
+  Future<void> _showSettingsSheet(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surfaceCard,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return BlocBuilder<SkillTreeBloc, SkillTreeState>(
+          builder: (context, state) {
+            final time = TimeOfDay(
+              hour: state.reminderHour,
+              minute: state.reminderMinute,
+            );
+            final timeText = time.format(context);
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Settings & Reminders',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Oxanium',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      value: state.remindersEnabled,
+                      activeThumbColor: AppColors.accentAmber,
+                      title: const Text(
+                        'Daily Streak Reminder',
+                        style: TextStyle(color: AppColors.textPrimary),
+                      ),
+                      subtitle: Text(
+                        state.remindersEnabled
+                            ? 'Evening nudge at $timeText if you haven\'t checked in'
+                            : 'Get an opt-in nudge when your streak is at risk',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                      onChanged: (enabled) {
+                        context.read<SkillTreeBloc>().add(
+                          ToggleReminders(enabled),
+                        );
+                      },
+                    ),
+                    ListTile(
+                      enabled: state.remindersEnabled,
+                      leading: const Icon(
+                        Icons.schedule,
+                        color: AppColors.accentAmber,
+                      ),
+                      title: const Text(
+                        'Reminder Time',
+                        style: TextStyle(color: AppColors.textPrimary),
+                      ),
+                      trailing: Text(
+                        timeText,
+                        style: const TextStyle(
+                          color: AppColors.accentAmber,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      onTap: !state.remindersEnabled
+                          ? null
+                          : () async {
+                              final picked = await showTimePicker(
+                                context: context,
+                                initialTime: time,
+                              );
+                              if (picked != null && context.mounted) {
+                                context.read<SkillTreeBloc>().add(
+                                  SetReminderTime(
+                                    hour: picked.hour,
+                                    minute: picked.minute,
+                                  ),
+                                );
+                              }
+                            },
+                    ),
+                    SwitchListTile(
+                      value: state.oledMode,
+                      activeThumbColor: AppColors.accentAmber,
+                      title: const Text(
+                        'OLED Black Theme',
+                        style: TextStyle(color: AppColors.textPrimary),
+                      ),
+                      subtitle: const Text(
+                        'Saved across restarts',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                      onChanged: (_) {
+                        context.read<SkillTreeBloc>().add(ToggleOledTheme());
+                      },
+                    ),
+                    const Divider(color: Colors.white12),
+                    const ListTile(
+                      dense: true,
+                      leading: Icon(
+                        Icons.widgets_outlined,
+                        color: AppColors.rookieAccent,
+                      ),
+                      title: Text(
+                        'Home-Screen Widget',
+                        style: TextStyle(color: AppColors.textPrimary),
+                      ),
+                      subtitle: Text(
+                        'Add "libre_skill_tree" from your Android launcher widgets for % mastered, streak, and one-tap check-in.',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   Future<void> _shareTreeImage(String treeName) async {
@@ -132,6 +269,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.accentAmber,
                         ),
+                        onPressed: () => showCommunityGallerySheet(context),
+                        icon: const Icon(Icons.explore),
+                        label: const Text('Browse Community Roadmaps'),
+                      ),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.textSecondary,
+                        ),
                         onPressed: () => showImportJsonDialog(context),
                         icon: const Icon(Icons.file_upload),
                         label: const Text('Import JSON Roadmap'),
@@ -168,6 +313,18 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontWeight: FontWeight.bold,
                             fontFamily: 'Oxanium',
                           ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Reminders & settings',
+                        onPressed: () => _showSettingsSheet(context),
+                        icon: Icon(
+                          state.remindersEnabled
+                              ? Icons.notifications_active
+                              : Icons.notifications_none,
+                          color: state.remindersEnabled
+                              ? AppColors.accentAmber
+                              : Colors.white,
                         ),
                       ),
                       IconButton(

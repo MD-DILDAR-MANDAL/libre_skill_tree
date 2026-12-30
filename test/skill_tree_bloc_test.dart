@@ -4,6 +4,7 @@ import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_bloc.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_event.dart';
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_json.dart';
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_templates.dart';
+import 'package:libre_skill_tree/features/skill_tree/models/app_settings_model.dart';
 import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dart';
 import 'package:libre_skill_tree/features/skill_tree/repository/skill_tree_repository.dart';
 import 'package:libre_skill_tree/features/skill_tree/screens/skill_tree_screen.dart';
@@ -11,9 +12,38 @@ import 'package:libre_skill_tree/features/skill_tree/screens/skill_tree_screen.d
 class _InMemorySkillTreeRepository extends SkillTreeRepository {
   final Map<Id, SkillTreeModel> _store = <Id, SkillTreeModel>{};
   int _nextId = 1;
+  AppSettingsModel _settings = AppSettingsModel();
 
   @override
   Future<void> init() async {}
+
+  @override
+  Future<AppSettingsModel> getSettings() async => AppSettingsModel(
+    oledMode: _settings.oledMode,
+    remindersEnabled: _settings.remindersEnabled,
+    reminderHour: _settings.reminderHour,
+    reminderMinute: _settings.reminderMinute,
+    activeTreeId: _settings.activeTreeId,
+  );
+
+  @override
+  Future<void> saveSettings(AppSettingsModel settings) async {
+    _settings = AppSettingsModel(
+      oledMode: settings.oledMode,
+      remindersEnabled: settings.remindersEnabled,
+      reminderHour: settings.reminderHour,
+      reminderMinute: settings.reminderMinute,
+      activeTreeId: settings.activeTreeId,
+    );
+  }
+
+  @override
+  Future<bool> getOledMode() async => _settings.oledMode;
+
+  @override
+  Future<void> setOledMode(bool enabled) async {
+    _settings.oledMode = enabled;
+  }
 
   @override
   Future<List<SkillTreeModel>> getAllTrees() async {
@@ -69,7 +99,7 @@ void main() {
 
   setUp(() {
     repo = _InMemorySkillTreeRepository();
-    bloc = SkillTreeBloc(repo);
+    bloc = SkillTreeBloc(repo, syncPlatformServices: false);
   });
 
   tearDown(() async {
@@ -212,5 +242,20 @@ void main() {
     bloc.add(ToggleOledTheme());
     await settle();
     expect(bloc.state.oledMode, isTrue);
+
+    // Persists across a fresh BLoC instance simulating app restart.
+    bloc.add(ToggleReminders(true));
+    await settle();
+    bloc.add(SetReminderTime(hour: 21, minute: 30));
+    await settle();
+
+    final restartedBloc = SkillTreeBloc(repo, syncPlatformServices: false);
+    restartedBloc.add(LoadInitialTreeData());
+    await settle();
+    expect(restartedBloc.state.oledMode, isTrue);
+    expect(restartedBloc.state.remindersEnabled, isTrue);
+    expect(restartedBloc.state.reminderHour, 21);
+    expect(restartedBloc.state.reminderMinute, 30);
+    await restartedBloc.close();
   });
 }

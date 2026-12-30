@@ -1,0 +1,63 @@
+{
+  "name": "Hybrid Fitness",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Consistency",
+      "level": 0,
+      "iconKey": "bolt",
+      "notes": "Show up 3-4 days per week and sleep 7+ hours.",
+      "checklist": [
+        { "id": "hf1", "text": "Complete 2 weeks straight", "done": false },
+        { "id": "hf2", "text": "Track hydration & protein", "done": false }
+      ]
+    },
+    {
+      "id": "strength",
+      "title": "Strength",
+      "level": 0,
+      "iconKey": "fitness",
+      "minParentLevel": 1,
+      "notes": "Progressive overload on push, pull, squat, and hinge.",
+      "checklist": [
+        { "id": "hf3", "text": "20 strict push-ups", "done": false },
+        { "id": "hf4", "text": "5 clean pull-ups", "done": false }
+      ]
+    },
+    {
+      "id": "cardio",
+      "title": "Cardio Base",
+      "level": 0,
+      "iconKey": "rocket",
+      "minParentLevel": 1,
+      "notes": "Zone 2 aerobic runs plus weekly interval session.",
+      "checklist": [
+        { "id": "hf5", "text": "Run 5 km non-stop", "done": false }
+      ]
+    },
+    {
+      "id": "mobility",
+      "title": "Mobility",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Daily 10-minute hip, shoulder, and ankle routine."
+    },
+    {
+      "id": "athlete",
+      "title": "Hybrid Athlete",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Balance strength and endurance without burnout."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "strength" },
+    { "fromNodeId": "root", "toNodeId": "cardio" },
+    { "fromNodeId": "root", "toNodeId": "mobility" },
+    { "fromNodeId": "strength", "toNodeId": "athlete" },
+    { "fromNodeId": "cardio", "toNodeId": "athlete" }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "name": "Flutter Developer",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Dart Basics",
+      "level": 0,
+      "iconKey": "code",
+      "notes": "Master null safety, collections, classes, and async/await.",
+      "links": ["https://dart.dev/language"],
+      "checklist": [
+        { "id": "fd1", "text": "Null safety & types", "done": false },
+        { "id": "fd2", "text": "Futures & Streams", "done": false },
+        { "id": "fd3", "text": "Pattern matching", "done": false }
+      ]
+    },
+    {
+      "id": "ui",
+      "title": "Flutter UI",
+      "level": 0,
+      "iconKey": "brush",
+      "minParentLevel": 1,
+      "notes": "Build responsive layouts, custom themes, and smooth animations.",
+      "links": ["https://docs.flutter.dev/ui"],
+      "checklist": [
+        { "id": "fd4", "text": "Build 3 responsive screens", "done": false },
+        { "id": "fd5", "text": "Custom theme & typography", "done": false }
+      ]
+    },
+    {
+      "id": "state",
+      "title": "State Mgmt",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Structure apps cleanly with BLoC/Cubit or Riverpod.",
+      "links": ["https://bloclibrary.dev"],
+      "checklist": [
+        { "id": "fd6", "text": "Events, states & repo layer", "done": false }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Local DB & APIs",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 1,
+      "notes": "Persist data offline with Isar/SQLite and consume REST APIs.",
+      "checklist": [
+        { "id": "fd7", "text": "Cache API responses locally", "done": false }
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Testing & CI",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 1,
+      "notes": "Automate flutter analyze and unit/widget tests in GitHub Actions.",
+      "links": ["https://docs.flutter.dev/testing/overview"],
+      "checklist": [
+        { "id": "fd8", "text": "Unit tests for BLoC/domain", "done": false },
+        { "id": "fd9", "text": "GitHub Actions passing", "done": false }
+      ]
+    },
+    {
+      "id": "ship",
+      "title": "Ship App",
+      "level": 0,
+      "iconKey": "rocket",
+      "minParentLevel": 2,
+      "notes": "Requires State Mgmt, Local DB & APIs, and Testing at Veteran+.",
+      "checklist": [
+        { "id": "fd10", "text": "Sign release APK/AAB", "done": false },
+        { "id": "fd11", "text": "Publish on GitHub or Play Store", "done": false }
+      ]
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "ui" },
+    { "fromNodeId": "ui", "toNodeId": "state" },
+    { "fromNodeId": "ui", "toNodeId": "data" },
+    { "fromNodeId": "ui", "toNodeId": "testing" },
+    { "fromNodeId": "state", "toNodeId": "ship" },
+    { "fromNodeId": "data", "toNodeId": "ship" },
+    { "fromNodeId": "testing", "toNodeId": "ship" }
+  ]
+}

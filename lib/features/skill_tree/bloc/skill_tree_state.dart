@@ -14,6 +14,9 @@ class SkillTreeState {
     this.canUndo = false,
     this.canRedo = false,
     this.oledMode = false,
+    this.remindersEnabled = false,
+    this.reminderHour = 20,
+    this.reminderMinute = 0,
     this.revision = 0,
   }) : trees = List<SkillTreeModel>.from(trees ?? const <SkillTreeModel>[]);
 
@@ -27,5 +30,8 @@ class SkillTreeState {
   final bool canUndo;
   final bool canRedo;
   final bool oledMode;
+  final bool remindersEnabled;
+  final int reminderHour;
+  final int reminderMinute;
   final int revision;
 }

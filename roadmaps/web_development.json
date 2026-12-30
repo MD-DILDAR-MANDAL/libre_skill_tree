@@ -1,0 +1,69 @@
+{
+  "name": "Full-Stack Web Dev",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "HTML & CSS",
+      "level": 0,
+      "iconKey": "brush",
+      "notes": "Semantic HTML, Flexbox, CSS Grid, and responsive design.",
+      "links": ["https://developer.mozilla.org/en-US/docs/Learn_web_development"],
+      "checklist": [
+        { "id": "wd1", "text": "Build a responsive landing page", "done": false },
+        { "id": "wd2", "text": "Accessible forms & landmarks", "done": false }
+      ]
+    },
+    {
+      "id": "js",
+      "title": "JavaScript",
+      "level": 0,
+      "iconKey": "code",
+      "minParentLevel": 1,
+      "notes": "ES6+, DOM manipulation, fetch API, and async/await.",
+      "checklist": [
+        { "id": "wd3", "text": "Build an interactive app", "done": false }
+      ]
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend Framework",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 2,
+      "notes": "Learn React, Vue, or Svelte with routing and state."
+    },
+    {
+      "id": "backend",
+      "title": "Backend APIs",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Build REST APIs with auth, validation, and error handling."
+    },
+    {
+      "id": "db",
+      "title": "Databases",
+      "level": 0,
+      "iconKey": "book",
+      "minParentLevel": 1,
+      "notes": "Relational modeling with Postgres, migrations, and indexes."
+    },
+    {
+      "id": "deploy",
+      "title": "Deploy Full-Stack",
+      "level": 0,
+      "iconKey": "rocket",
+      "minParentLevel": 2,
+      "notes": "Ship a live full-stack app with CI, HTTPS, and monitoring."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "js" },
+    { "fromNodeId": "js", "toNodeId": "frontend" },
+    { "fromNodeId": "js", "toNodeId": "backend" },
+    { "fromNodeId": "backend", "toNodeId": "db" },
+    { "fromNodeId": "frontend", "toNodeId": "deploy" },
+    { "fromNodeId": "db", "toNodeId": "deploy" }
+  ]
+}

@@ -59,8 +59,29 @@ class AppNavigation extends StatefulWidget {
   State<AppNavigation> createState() => _AppNavigationState();
 }
 
-class _AppNavigationState extends State<AppNavigation> {
+class _AppNavigationState extends State<AppNavigation>
+    with WidgetsBindingObserver {
   int currentPageIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Reload when resumed so background home-screen widget check-ins appear immediately.
+    if (state == AppLifecycleState.resumed && mounted) {
+      context.read<SkillTreeBloc>().add(LoadInitialTreeData());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

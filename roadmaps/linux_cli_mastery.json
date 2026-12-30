@@ -1,0 +1,56 @@
+{
+  "name": "Linux & CLI Mastery",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Shell Basics",
+      "level": 0,
+      "iconKey": "code",
+      "notes": "Navigate filesystem, permissions, pipes, grep, sed, and awk.",
+      "checklist": [
+        { "id": "lx1", "text": "Pipes & redirection", "done": false },
+        { "id": "lx2", "text": "File permissions (chmod/chown)", "done": false }
+      ]
+    },
+    {
+      "id": "git",
+      "title": "Git Workflows",
+      "level": 0,
+      "iconKey": "book",
+      "minParentLevel": 1,
+      "notes": "Branching, rebasing, interactive staging, and resolving conflicts."
+    },
+    {
+      "id": "scripting",
+      "title": "Bash Scripting",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 1,
+      "notes": "Automate daily tasks with scripts, cron, and exit codes."
+    },
+    {
+      "id": "ssh",
+      "title": "SSH & Networking",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Key auth, tunneling, curl, DNS, and firewall basics."
+    },
+    {
+      "id": "containers",
+      "title": "Docker & Ops",
+      "level": 0,
+      "iconKey": "rocket",
+      "minParentLevel": 2,
+      "notes": "Write Dockerfiles, docker-compose stacks, and monitor logs."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "git" },
+    { "fromNodeId": "root", "toNodeId": "scripting" },
+    { "fromNodeId": "root", "toNodeId": "ssh" },
+    { "fromNodeId": "scripting", "toNodeId": "containers" },
+    { "fromNodeId": "ssh", "toNodeId": "containers" }
+  ]
+}

@@ -115,6 +115,17 @@ class RedoAction extends SkillTreeEvent {}
 
 class ToggleOledTheme extends SkillTreeEvent {}
 
+class ToggleReminders extends SkillTreeEvent {
+  ToggleReminders(this.enabled);
+  final bool enabled;
+}
+
+class SetReminderTime extends SkillTreeEvent {
+  SetReminderTime({required this.hour, required this.minute});
+  final int hour;
+  final int minute;
+}
+
 class ExportTreeJson extends SkillTreeEvent {}
 
 class RealignTree extends SkillTreeEvent {}

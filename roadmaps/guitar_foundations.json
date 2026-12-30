@@ -1,0 +1,57 @@
+{
+  "name": "Guitar Foundations",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Open Chords",
+      "level": 0,
+      "iconKey": "music",
+      "notes": "Clean transitions across Em, Am, C, G, D, A, and E.",
+      "checklist": [
+        { "id": "gf1", "text": "60 chord changes per minute", "done": false },
+        { "id": "gf2", "text": "Tune cleanly by ear", "done": false }
+      ]
+    },
+    {
+      "id": "rhythm",
+      "title": "Rhythm & Timing",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 1,
+      "notes": "Practice strumming patterns with a metronome."
+    },
+    {
+      "id": "barre",
+      "title": "Barre Chords",
+      "level": 0,
+      "iconKey": "fitness",
+      "minParentLevel": 1,
+      "notes": "Build clean F and Bm chord shapes with minimal tension."
+    },
+    {
+      "id": "ear",
+      "title": "Ear Training",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Recognize intervals, major vs minor, and simple progressions."
+    },
+    {
+      "id": "songs",
+      "title": "Play Full Songs",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Record or perform 3 complete songs start to finish."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "rhythm" },
+    { "fromNodeId": "root", "toNodeId": "barre" },
+    { "fromNodeId": "root", "toNodeId": "ear" },
+    { "fromNodeId": "rhythm", "toNodeId": "songs" },
+    { "fromNodeId": "barre", "toNodeId": "songs" },
+    { "fromNodeId": "ear", "toNodeId": "songs" }
+  ]
+}

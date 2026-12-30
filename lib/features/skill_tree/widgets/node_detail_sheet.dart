@@ -11,6 +11,7 @@ import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dar
 import 'package:libre_skill_tree/features/skill_tree/screens/skill_tree_screen.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/node_focus_timer.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/tree_dialogs.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 Future<void> showNodeDetailSheet(BuildContext context, String nodeId) async {
   await showModalBottomSheet<void>(
@@ -56,6 +57,39 @@ class _NodeDetailSheetState extends State<_NodeDetailSheet> {
         return Level.master;
       default:
         return Level.root;
+    }
+  }
+
+  Future<void> _openResourceLink(BuildContext context, String rawLink) async {
+    final trimmed = rawLink.trim();
+    if (trimmed.isEmpty) return;
+    final hasScheme = RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(trimmed);
+    final uri = Uri.tryParse(hasScheme ? trimmed : 'https://$trimmed');
+    if (uri == null) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Invalid link: $trimmed')),
+        );
+      }
+      return;
+    }
+
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open $trimmed')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to open link: $e')),
+        );
+      }
     }
   }
 
@@ -646,8 +680,9 @@ class _NodeDetailSheetState extends State<_NodeDetailSheet> {
                         ),
                         child: ListTile(
                           dense: true,
+                          onTap: () => _openResourceLink(context, node.links[i]),
                           leading: const Icon(
-                            Icons.link,
+                            Icons.open_in_new,
                             color: AppColors.rookieAccent,
                             size: 18,
                           ),
@@ -655,7 +690,11 @@ class _NodeDetailSheetState extends State<_NodeDetailSheet> {
                             node.links[i],
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppColors.textPrimary),
+                            style: const TextStyle(
+                              color: AppColors.rookieAccent,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.rookieAccent,
+                            ),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,

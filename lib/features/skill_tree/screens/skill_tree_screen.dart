@@ -10,6 +10,7 @@ import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_state.dart'
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_graph.dart';
 import 'package:libre_skill_tree/features/skill_tree/graphx/skill_tree_graphics.dart';
 import 'package:libre_skill_tree/features/skill_tree/repository/skill_tree_repository.dart';
+import 'package:libre_skill_tree/features/skill_tree/widgets/community_gallery_sheet.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/node_detail_sheet.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/tree_dialogs.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/tree_search_sheet.dart';
@@ -180,7 +181,9 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                 PopupMenuButton<String>(
                   color: AppColors.surfaceCard,
                   onSelected: (value) async {
-                    if (value == 'import') {
+                    if (value == 'community') {
+                      await showCommunityGallerySheet(context);
+                    } else if (value == 'import') {
                       await showImportJsonDialog(context);
                     } else if (value == 'export' && activeTree != null) {
                       await showExportTreeDialog(context, activeTree);
@@ -227,6 +230,13 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                         ),
                       ),
                     ],
+                    const PopupMenuItem(
+                      value: 'community',
+                      child: Text(
+                        'Community Roadmaps',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
                     const PopupMenuItem(
                       value: 'import',
                       child: Text(

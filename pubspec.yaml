@@ -11,19 +11,24 @@ environment:
 dependencies:
   build_runner: ^2.7.1
   equatable: ^2.0.7
+  file_picker: ^11.0.3
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
   flutter_launcher_icons: ^0.14.4
+  flutter_local_notifications: ">=21.0.0 <23.0.0"
   get_it: ^9.2.0
   graphx: ^1.0.14
 
+  home_widget: ^0.11.0
   isar_community: 3.3.0
   isar_community_flutter_libs: 3.3.0
 
   path_provider: ^2.1.5
   permission_handler: ^12.0.1
   share_plus: ^12.0.1
+  timezone: ^0.11.2
+  url_launcher: ^6.3.3
 
 flutter_launcher_icons:
  image_path: "assets/icons/icon.png"

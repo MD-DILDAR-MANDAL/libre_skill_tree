@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "roadmaps": [
+    {
+      "id": "flutter_developer",
+      "name": "Flutter Developer",
+      "category": "Programming",
+      "description": "From Dart fundamentals through responsive UI, state management, testing, and shipping your app.",
+      "author": "Libre SkillTree",
+      "file": "flutter_developer.json",
+      "nodeCount": 6
+    },
+    {
+      "id": "web_development",
+      "name": "Full-Stack Web Dev",
+      "category": "Programming",
+      "description": "HTML, CSS, JavaScript, frontend frameworks, backend APIs, databases, and deployment.",
+      "author": "Libre SkillTree",
+      "file": "web_development.json",
+      "nodeCount": 6
+    },
+    {
+      "id": "linux_cli_mastery",
+      "name": "Linux & CLI Mastery",
+      "category": "Systems",
+      "description": "Navigation, pipes, scripting, Git, SSH, containers, and server automation.",
+      "author": "Libre SkillTree",
+      "file": "linux_cli_mastery.json",
+      "nodeCount": 5
+    },
+    {
+      "id": "fitness_roadmap",
+      "name": "Hybrid Fitness",
+      "category": "Health",
+      "description": "Build consistency, strength, endurance, and mobility toward balanced athleticism.",
+      "author": "Libre SkillTree",
+      "file": "fitness_roadmap.json",
+      "nodeCount": 5
+    },
+    {
+      "id": "guitar_foundations",
+      "name": "Guitar Foundations",
+      "category": "Music",
+      "description": "Open chords, rhythm timing, barre chords, ear training, and playing full songs.",
+      "author": "Libre SkillTree",
+      "file": "guitar_foundations.json",
+      "nodeCount": 5
+    }
+  ]
+}

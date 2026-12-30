@@ -8,6 +8,8 @@ import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_json.dart
 import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dart';
 import 'package:libre_skill_tree/features/skill_tree/repository/skill_tree_repository.dart';
 import 'package:libre_skill_tree/features/skill_tree/screens/skill_tree_screen.dart';
+import 'package:libre_skill_tree/features/skill_tree/services/home_widget_service.dart';
+import 'package:libre_skill_tree/features/skill_tree/services/reminder_service.dart';
 
 class _TreeSnapshot {
   _TreeSnapshot(SkillTreeModel source)
@@ -66,13 +68,20 @@ class _TreeSnapshot {
 
 class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
   final SkillTreeRepository repository;
+  final bool syncPlatformServices;
   int _revision = 0;
   bool _oledMode = false;
+  bool _remindersEnabled = false;
+  int _reminderHour = 20;
+  int _reminderMinute = 0;
   final List<_TreeSnapshot> _undoStack = <_TreeSnapshot>[];
   final List<_TreeSnapshot> _redoStack = <_TreeSnapshot>[];
   static const int _maxHistory = 25;
 
-  SkillTreeBloc(this.repository) : super(SkillTreeState()) {
+  SkillTreeBloc(
+    this.repository, {
+    this.syncPlatformServices = true,
+  }) : super(SkillTreeState()) {
     on<LoadInitialTreeData>(_onLoadInitialTreeData);
     on<SelectTree>(_onSelectTree);
     on<CreateNewTree>(_onCreateNewTree);
@@ -94,7 +103,20 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     on<UndoAction>(_onUndo);
     on<RedoAction>(_onRedo);
     on<ToggleOledTheme>(_onToggleOledTheme);
+    on<ToggleReminders>(_onToggleReminders);
+    on<SetReminderTime>(_onSetReminderTime);
     on<ClearNotification>(_onClearNotification);
+  }
+
+  Future<void> _syncIntegrations(SkillTreeModel? activeTree) async {
+    if (!syncPlatformServices) return;
+    await HomeWidgetService.instance.syncTree(activeTree);
+    await ReminderService.instance.syncDailyReminder(
+      enabled: _remindersEnabled,
+      hour: _reminderHour,
+      minute: _reminderMinute,
+      activeTree: activeTree,
+    );
   }
 
   void _pushUndo(SkillTreeModel tree) {
@@ -130,6 +152,10 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
       }
       recomputeLocks(active);
     }
+    final settings = await repository.getSettings();
+    settings.activeTreeId = active?.id;
+    await repository.saveSettings(settings);
+    await _syncIntegrations(active);
     _revision += 1;
     emit(
       SkillTreeState(
@@ -142,6 +168,9 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
         canUndo: _undoStack.isNotEmpty,
         canRedo: _redoStack.isNotEmpty,
         oledMode: _oledMode,
+        remindersEnabled: _remindersEnabled,
+        reminderHour: _reminderHour,
+        reminderMinute: _reminderMinute,
         revision: _revision,
       ),
     );
@@ -188,6 +217,9 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
         canUndo: _undoStack.isNotEmpty,
         canRedo: _redoStack.isNotEmpty,
         oledMode: _oledMode,
+        remindersEnabled: _remindersEnabled,
+        reminderHour: _reminderHour,
+        reminderMinute: _reminderMinute,
         revision: _revision,
       ),
     );
@@ -197,7 +229,12 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     LoadInitialTreeData event,
     Emitter<SkillTreeState> emit,
   ) async {
-    final activeId = state.activeTree?.id;
+    final settings = await repository.getSettings();
+    _oledMode = settings.oledMode;
+    _remindersEnabled = settings.remindersEnabled;
+    _reminderHour = settings.reminderHour;
+    _reminderMinute = settings.reminderMinute;
+    final activeId = state.activeTree?.id ?? settings.activeTreeId;
     await _emitWithReload(emit, activeTreeId: activeId);
   }
 
@@ -649,11 +686,12 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     );
   }
 
-  void _onToggleOledTheme(
+  Future<void> _onToggleOledTheme(
     ToggleOledTheme event,
     Emitter<SkillTreeState> emit,
-  ) {
+  ) async {
     _oledMode = !_oledMode;
+    await repository.setOledMode(_oledMode);
     _revision += 1;
     emit(
       SkillTreeState(
@@ -663,7 +701,86 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
         canUndo: _undoStack.isNotEmpty,
         canRedo: _redoStack.isNotEmpty,
         oledMode: _oledMode,
+        remindersEnabled: _remindersEnabled,
+        reminderHour: _reminderHour,
+        reminderMinute: _reminderMinute,
         message: _oledMode ? 'OLED Black theme enabled' : 'Classic Indigo theme enabled',
+        revision: _revision,
+      ),
+    );
+  }
+
+  Future<void> _onToggleReminders(
+    ToggleReminders event,
+    Emitter<SkillTreeState> emit,
+  ) async {
+    bool granted = true;
+    if (event.enabled && syncPlatformServices) {
+      granted = await ReminderService.instance.requestPermission();
+    }
+    if (!granted) {
+      _emitNotice(
+        emit,
+        'Notification permission denied. Enable it in system settings.',
+      );
+      return;
+    }
+
+    _remindersEnabled = event.enabled;
+    final settings = await repository.getSettings();
+    settings.remindersEnabled = _remindersEnabled;
+    await repository.saveSettings(settings);
+    await _syncIntegrations(state.activeTree);
+
+    final timeLabel =
+        '${_reminderHour.toString().padLeft(2, '0')}:${_reminderMinute.toString().padLeft(2, '0')}';
+    _revision += 1;
+    emit(
+      SkillTreeState(
+        trees: state.trees,
+        activeTree: state.activeTree,
+        status: state.status,
+        canUndo: _undoStack.isNotEmpty,
+        canRedo: _redoStack.isNotEmpty,
+        oledMode: _oledMode,
+        remindersEnabled: _remindersEnabled,
+        reminderHour: _reminderHour,
+        reminderMinute: _reminderMinute,
+        message: _remindersEnabled
+            ? 'Daily streak reminder set for $timeLabel'
+            : 'Daily streak reminders turned off',
+        revision: _revision,
+      ),
+    );
+  }
+
+  Future<void> _onSetReminderTime(
+    SetReminderTime event,
+    Emitter<SkillTreeState> emit,
+  ) async {
+    _reminderHour = event.hour.clamp(0, 23);
+    _reminderMinute = event.minute.clamp(0, 59);
+    final settings = await repository.getSettings();
+    settings.reminderHour = _reminderHour;
+    settings.reminderMinute = _reminderMinute;
+    await repository.saveSettings(settings);
+    await _syncIntegrations(state.activeTree);
+
+    final timeLabel =
+        '${_reminderHour.toString().padLeft(2, '0')}:${_reminderMinute.toString().padLeft(2, '0')}';
+    _revision += 1;
+    emit(
+      SkillTreeState(
+        trees: state.trees,
+        activeTree: state.activeTree,
+        status: state.status,
+        canUndo: _undoStack.isNotEmpty,
+        canRedo: _redoStack.isNotEmpty,
+        oledMode: _oledMode,
+        remindersEnabled: _remindersEnabled,
+        reminderHour: _reminderHour,
+        reminderMinute: _reminderMinute,
+        message: 'Reminder time updated to $timeLabel',
         revision: _revision,
       ),
     );
@@ -682,6 +799,9 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
         canUndo: _undoStack.isNotEmpty,
         canRedo: _redoStack.isNotEmpty,
         oledMode: _oledMode,
+        remindersEnabled: _remindersEnabled,
+        reminderHour: _reminderHour,
+        reminderMinute: _reminderMinute,
         revision: state.revision,
       ),
     );

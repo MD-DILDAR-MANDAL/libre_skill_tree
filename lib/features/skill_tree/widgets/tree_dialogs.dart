@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +11,7 @@ import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_event.dart'
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_json.dart';
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_templates.dart';
 import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dart';
+import 'package:libre_skill_tree/features/skill_tree/widgets/community_gallery_sheet.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -57,6 +60,16 @@ Future<void> showCreateTreeDialog(BuildContext context) async {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    _TemplateOptionTile(
+                      title: 'Browse Community Gallery',
+                      subtitle: 'Download open-source roadmaps from GitHub',
+                      selected: false,
+                      onTap: () {
+                        Navigator.pop(dialogContext);
+                        showCommunityGallerySheet(context);
+                      },
+                    ),
+                    const SizedBox(height: 6),
                     _TemplateOptionTile(
                       title: 'Blank Tree',
                       subtitle: 'Start with a single root goal',
@@ -254,19 +267,64 @@ Future<void> showImportJsonDialog(BuildContext context) async {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () async {
-                        final data = await Clipboard.getData(Clipboard.kTextPlain);
-                        if (data?.text != null) {
-                          controller.text = data!.text!;
-                          setState(() => errorText = null);
-                        }
-                      },
-                      icon: const Icon(Icons.paste, size: 18),
-                      label: const Text('Paste from clipboard'),
-                    ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () async {
+                          try {
+                            final picked = await FilePicker.pickFiles(
+                              dialogTitle: 'Select Skill Tree JSON',
+                              type: FileType.custom,
+                              allowedExtensions: const ['json'],
+                              withData: true,
+                            );
+                            if (picked == null || picked.files.isEmpty) return;
+                            final file = picked.files.single;
+                            String content;
+                            if (file.bytes != null) {
+                              content = utf8.decode(file.bytes!);
+                            } else if (file.path != null) {
+                              content = await File(file.path!).readAsString();
+                            } else {
+                              setState(
+                                () => errorText = 'Could not read selected file.',
+                              );
+                              return;
+                            }
+                            decodeTreeJson(content);
+                            if (dialogContext.mounted) {
+                              dialogContext.read<SkillTreeBloc>().add(
+                                ImportTreeJson(content),
+                              );
+                              Navigator.pop(dialogContext);
+                            }
+                          } on FormatException catch (e) {
+                            setState(() => errorText = e.message);
+                          } catch (e) {
+                            setState(
+                              () => errorText = 'Could not open file: $e',
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.folder_open, size: 18),
+                        label: const Text('Pick .json file'),
+                      ),
+                      TextButton.icon(
+                        onPressed: () async {
+                          final data = await Clipboard.getData(
+                            Clipboard.kTextPlain,
+                          );
+                          if (data?.text != null) {
+                            controller.text = data!.text!;
+                            setState(() => errorText = null);
+                          }
+                        },
+                        icon: const Icon(Icons.paste, size: 18),
+                        label: const Text('Paste'),
+                      ),
+                    ],
                   ),
                 ],
               ),
