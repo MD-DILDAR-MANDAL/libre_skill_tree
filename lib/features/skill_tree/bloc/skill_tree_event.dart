@@ -80,6 +80,7 @@ class UpdateNodeDetails extends SkillTreeEvent {
     this.links,
     this.checklist,
     this.minParentLevel,
+    this.iconKey,
   });
 
   final String nodeId;
@@ -88,6 +89,7 @@ class UpdateNodeDetails extends SkillTreeEvent {
   final List<String>? links;
   final List<SkillChecklistItem>? checklist;
   final int? minParentLevel;
+  final String? iconKey;
 }
 
 class ToggleChecklistItem extends SkillTreeEvent {
@@ -100,6 +102,18 @@ class CheckInNode extends SkillTreeEvent {
   CheckInNode(this.nodeId);
   final String nodeId;
 }
+
+class LogPracticeSession extends SkillTreeEvent {
+  LogPracticeSession(this.nodeId, this.minutes);
+  final String nodeId;
+  final int minutes;
+}
+
+class UndoAction extends SkillTreeEvent {}
+
+class RedoAction extends SkillTreeEvent {}
+
+class ToggleOledTheme extends SkillTreeEvent {}
 
 class ExportTreeJson extends SkillTreeEvent {}
 

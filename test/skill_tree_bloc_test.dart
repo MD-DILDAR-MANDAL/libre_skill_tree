@@ -55,6 +55,7 @@ class _InMemorySkillTreeRepository extends SkillTreeRepository {
       longestStreak: source.longestStreak,
       lastPracticeDate: source.lastPracticeDate,
       practiceDates: List<String>.from(source.practiceDates),
+      practiceLog: List<String>.from(source.practiceLog),
       updatedAtIso: source.updatedAtIso,
     );
     copy.id = source.id;
@@ -181,5 +182,35 @@ void main() {
     await settle();
     expect(bloc.state.isErrorMessage, isTrue);
     expect(bloc.state.activeTree, isNull);
+  });
+
+  test('supports undo, redo, practice session logging, icon, and OLED toggle', () async {
+    bloc.add(CreateNewTree(name: 'Practice Tree'));
+    await settle();
+    expect(bloc.state.canUndo, isFalse);
+
+    bloc.add(UpdateNodeDetails(nodeId: 'root', iconKey: 'code', notes: 'v1'));
+    await settle();
+    expect(bloc.state.canUndo, isTrue);
+    expect(bloc.state.activeTree!.nodes.first.iconKey, 'code');
+
+    bloc.add(UndoAction());
+    await settle();
+    expect(bloc.state.activeTree!.nodes.first.iconKey, '');
+    expect(bloc.state.canRedo, isTrue);
+
+    bloc.add(RedoAction());
+    await settle();
+    expect(bloc.state.activeTree!.nodes.first.iconKey, 'code');
+
+    bloc.add(LogPracticeSession('root', 25));
+    await settle();
+    expect(bloc.state.activeTree!.nodes.first.practiceMinutes, 25);
+    expect(bloc.state.activeTree!.currentStreak, 1);
+
+    expect(bloc.state.oledMode, isFalse);
+    bloc.add(ToggleOledTheme());
+    await settle();
+    expect(bloc.state.oledMode, isTrue);
   });
 }

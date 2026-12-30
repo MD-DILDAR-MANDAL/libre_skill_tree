@@ -27,16 +27,25 @@ class _MyAppState extends State<MyApp> {
           create: (BuildContext context) => SkillTreeBloc(repository),
         ),
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          fontFamily: 'Inter',
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: AppColors.accentOrange,
-            brightness: Brightness.dark,
-          ),
-        ),
-        home: AppNavigation(repository: repository),
+      child: BlocBuilder<SkillTreeBloc, SkillTreeState>(
+        buildWhen: (prev, curr) => prev.oledMode != curr.oledMode,
+        builder: (context, state) {
+          final bgColor =
+              state.oledMode ? Colors.black : AppColors.appBackground;
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              fontFamily: 'Inter',
+              scaffoldBackgroundColor: bgColor,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: AppColors.accentOrange,
+                brightness: Brightness.dark,
+                surface: bgColor,
+              ),
+            ),
+            home: AppNavigation(repository: repository),
+          );
+        },
       ),
     );
   }

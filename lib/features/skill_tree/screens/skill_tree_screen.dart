@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:graphx/graphx.dart';
@@ -5,10 +7,12 @@ import 'package:libre_skill_tree/core/constants/app_colors.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_bloc.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_event.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_state.dart';
+import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_graph.dart';
 import 'package:libre_skill_tree/features/skill_tree/graphx/skill_tree_graphics.dart';
 import 'package:libre_skill_tree/features/skill_tree/repository/skill_tree_repository.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/node_detail_sheet.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/tree_dialogs.dart';
+import 'package:libre_skill_tree/features/skill_tree/widgets/tree_search_sheet.dart';
 
 enum Level { root, rookie, veteran, master }
 
@@ -23,6 +27,8 @@ class SkillTreeScreen extends StatefulWidget {
 class _SkillTreeScreenState extends State<SkillTreeScreen> {
   final SkillTreeSceneController _sceneController = SkillTreeSceneController();
   double _lastPinchScale = 1.0;
+  String _searchQuery = '';
+  SkillTreeFilter _filter = SkillTreeFilter.all;
 
   @override
   void initState() {
@@ -35,14 +41,30 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
     return BlocBuilder<SkillTreeBloc, SkillTreeState>(
       builder: (context, state) {
         final activeTree = state.activeTree;
+        final bgColor =
+            state.oledMode ? Colors.black : AppColors.appBackground;
+        final hasActiveFilter =
+            _searchQuery.trim().isNotEmpty || _filter != SkillTreeFilter.all;
+        Set<String>? dimmedNodeIds;
+        if (activeTree != null && hasActiveFilter) {
+          final matchingIds = filterNodes(
+            activeTree.nodes,
+            query: _searchQuery,
+            filter: _filter,
+          ).map((n) => n.id).toSet();
+          dimmedNodeIds = activeTree.nodes
+              .map((n) => n.id)
+              .where((id) => !matchingIds.contains(id))
+              .toSet();
+        }
 
         return SafeArea(
           top: false,
           bottom: true,
           child: Scaffold(
-            backgroundColor: AppColors.appBackground,
+            backgroundColor: bgColor,
             appBar: AppBar(
-              backgroundColor: AppColors.appBackground,
+              backgroundColor: bgColor,
               foregroundColor: Colors.white,
               title: activeTree == null
                   ? const Text(
@@ -87,7 +109,52 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                       ),
                     ),
               actions: [
-                if (activeTree != null)
+                if (activeTree != null) ...[
+                  IconButton(
+                    tooltip: 'Undo',
+                    onPressed: state.canUndo
+                        ? () => context.read<SkillTreeBloc>().add(UndoAction())
+                        : null,
+                    icon: const Icon(Icons.undo),
+                  ),
+                  IconButton(
+                    tooltip: 'Redo',
+                    onPressed: state.canRedo
+                        ? () => context.read<SkillTreeBloc>().add(RedoAction())
+                        : null,
+                    icon: const Icon(Icons.redo),
+                  ),
+                  IconButton(
+                    tooltip: 'Search & filter skills',
+                    onPressed: () async {
+                      final selection = await showTreeSearchSheet(
+                        context,
+                        tree: activeTree,
+                        initialQuery: _searchQuery,
+                        initialFilter: _filter,
+                      );
+                      if (selection == null || !mounted) return;
+                      setState(() {
+                        _searchQuery = selection.query;
+                        _filter = selection.filter;
+                      });
+                      if (selection.focusedNodeId != null) {
+                        unawaited(
+                          Future<void>.microtask(
+                            () => _sceneController.focusOnNode(
+                              selection.focusedNodeId!,
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    icon: Icon(
+                      Icons.search,
+                      color: hasActiveFilter
+                          ? AppColors.accentAmber
+                          : Colors.white,
+                    ),
+                  ),
                   IconButton(
                     tooltip: activeTree.enforceLocks
                         ? 'Prerequisite locks ON (tap to disable)'
@@ -104,6 +171,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                           : Colors.white70,
                     ),
                   ),
+                ],
                 IconButton(
                   tooltip: 'Create new tree',
                   onPressed: () => showCreateTreeDialog(context),
@@ -242,10 +310,36 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                               initialCameraScale: 0.72,
                               controller: _sceneController,
                               highlightNodeId: state.lastLeveledUpNodeId,
+                              dimmedNodeIds: dimmedNodeIds,
+                              labelBackgroundColor: bgColor,
                             ),
                           ),
                         ),
                       ),
+                      if (hasActiveFilter)
+                        Positioned(
+                          left: 12,
+                          top: 12,
+                          child: ActionChip(
+                            backgroundColor: AppColors.surfaceElevated,
+                            avatar: const Icon(
+                              Icons.filter_alt,
+                              size: 16,
+                              color: AppColors.accentAmber,
+                            ),
+                            label: Text(
+                              'Filter active (${_searchQuery.isEmpty ? _filter.name : _searchQuery}) • Clear',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                              ),
+                            ),
+                            onPressed: () => setState(() {
+                              _searchQuery = '';
+                              _filter = SkillTreeFilter.all;
+                            }),
+                          ),
+                        ),
                       Positioned(
                         right: 12,
                         bottom: 16,

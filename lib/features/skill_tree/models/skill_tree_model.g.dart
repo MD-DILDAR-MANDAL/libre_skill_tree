@@ -57,8 +57,13 @@ const SkillTreeModelSchema = CollectionSchema(
       name: r'practiceDates',
       type: IsarType.stringList,
     ),
-    r'updatedAtIso': PropertySchema(
+    r'practiceLog': PropertySchema(
       id: 8,
+      name: r'practiceLog',
+      type: IsarType.stringList,
+    ),
+    r'updatedAtIso': PropertySchema(
+      id: 9,
       name: r'updatedAtIso',
       type: IsarType.string,
     ),
@@ -127,6 +132,13 @@ int _skillTreeModelEstimateSize(
       bytesCount += value.length * 3;
     }
   }
+  bytesCount += 3 + object.practiceLog.length * 3;
+  {
+    for (var i = 0; i < object.practiceLog.length; i++) {
+      final value = object.practiceLog[i];
+      bytesCount += value.length * 3;
+    }
+  }
   {
     final value = object.updatedAtIso;
     if (value != null) {
@@ -160,7 +172,8 @@ void _skillTreeModelSerialize(
     object.nodes,
   );
   writer.writeStringList(offsets[7], object.practiceDates);
-  writer.writeString(offsets[8], object.updatedAtIso);
+  writer.writeStringList(offsets[8], object.practiceLog);
+  writer.writeString(offsets[9], object.updatedAtIso);
 }
 
 SkillTreeModel _skillTreeModelDeserialize(
@@ -192,7 +205,8 @@ SkillTreeModel _skillTreeModelDeserialize(
         ) ??
         [],
     practiceDates: reader.readStringList(offsets[7]) ?? const <String>[],
-    updatedAtIso: reader.readStringOrNull(offsets[8]),
+    practiceLog: reader.readStringList(offsets[8]) ?? const <String>[],
+    updatedAtIso: reader.readStringOrNull(offsets[9]),
   );
   object.id = id;
   return object;
@@ -236,6 +250,8 @@ P _skillTreeModelDeserializeProp<P>(
     case 7:
       return (reader.readStringList(offset) ?? const <String>[]) as P;
     case 8:
+      return (reader.readStringList(offset) ?? const <String>[]) as P;
+    case 9:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1119,6 +1135,200 @@ extension SkillTreeModelQueryFilter
   }
 
   QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'practiceLog',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'practiceLog',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'practiceLog',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'practiceLog',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'practiceLog',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'practiceLog',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'practiceLog',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'practiceLog',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'practiceLog', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'practiceLog', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'practiceLog', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'practiceLog', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'practiceLog', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'practiceLog', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'practiceLog', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
+  practiceLogLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'practiceLog',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QAfterFilterCondition>
   updatedAtIsoIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1529,6 +1739,13 @@ extension SkillTreeModelQueryWhereDistinct
   }
 
   QueryBuilder<SkillTreeModel, SkillTreeModel, QDistinct>
+  distinctByPracticeLog() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'practiceLog');
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, SkillTreeModel, QDistinct>
   distinctByUpdatedAtIso({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'updatedAtIso', caseSensitive: caseSensitive);
@@ -1593,6 +1810,13 @@ extension SkillTreeModelQueryProperty
   practiceDatesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'practiceDates');
+    });
+  }
+
+  QueryBuilder<SkillTreeModel, List<String>, QQueryOperations>
+  practiceLogProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'practiceLog');
     });
   }
 
@@ -1987,25 +2211,31 @@ const SkillNodeModelSchema = Schema(
 
       target: r'SkillChecklistItem',
     ),
-    r'id': PropertySchema(id: 1, name: r'id', type: IsarType.string),
+    r'iconKey': PropertySchema(id: 1, name: r'iconKey', type: IsarType.string),
+    r'id': PropertySchema(id: 2, name: r'id', type: IsarType.string),
     r'lastPracticedIso': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'lastPracticedIso',
       type: IsarType.string,
     ),
-    r'level': PropertySchema(id: 3, name: r'level', type: IsarType.long),
-    r'links': PropertySchema(id: 4, name: r'links', type: IsarType.stringList),
-    r'locked': PropertySchema(id: 5, name: r'locked', type: IsarType.bool),
-    r'maxLevel': PropertySchema(id: 6, name: r'maxLevel', type: IsarType.long),
+    r'level': PropertySchema(id: 4, name: r'level', type: IsarType.long),
+    r'links': PropertySchema(id: 5, name: r'links', type: IsarType.stringList),
+    r'locked': PropertySchema(id: 6, name: r'locked', type: IsarType.bool),
+    r'maxLevel': PropertySchema(id: 7, name: r'maxLevel', type: IsarType.long),
     r'minParentLevel': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'minParentLevel',
       type: IsarType.long,
     ),
-    r'notes': PropertySchema(id: 8, name: r'notes', type: IsarType.string),
-    r'title': PropertySchema(id: 9, name: r'title', type: IsarType.string),
-    r'x': PropertySchema(id: 10, name: r'x', type: IsarType.double),
-    r'y': PropertySchema(id: 11, name: r'y', type: IsarType.double),
+    r'notes': PropertySchema(id: 9, name: r'notes', type: IsarType.string),
+    r'practiceMinutes': PropertySchema(
+      id: 10,
+      name: r'practiceMinutes',
+      type: IsarType.long,
+    ),
+    r'title': PropertySchema(id: 11, name: r'title', type: IsarType.string),
+    r'x': PropertySchema(id: 12, name: r'x', type: IsarType.double),
+    r'y': PropertySchema(id: 13, name: r'y', type: IsarType.double),
   },
 
   estimateSize: _skillNodeModelEstimateSize,
@@ -2032,6 +2262,7 @@ int _skillNodeModelEstimateSize(
       );
     }
   }
+  bytesCount += 3 + object.iconKey.length * 3;
   bytesCount += 3 + object.id.length * 3;
   {
     final value = object.lastPracticedIso;
@@ -2063,17 +2294,19 @@ void _skillNodeModelSerialize(
     SkillChecklistItemSchema.serialize,
     object.checklist,
   );
-  writer.writeString(offsets[1], object.id);
-  writer.writeString(offsets[2], object.lastPracticedIso);
-  writer.writeLong(offsets[3], object.level);
-  writer.writeStringList(offsets[4], object.links);
-  writer.writeBool(offsets[5], object.locked);
-  writer.writeLong(offsets[6], object.maxLevel);
-  writer.writeLong(offsets[7], object.minParentLevel);
-  writer.writeString(offsets[8], object.notes);
-  writer.writeString(offsets[9], object.title);
-  writer.writeDouble(offsets[10], object.x);
-  writer.writeDouble(offsets[11], object.y);
+  writer.writeString(offsets[1], object.iconKey);
+  writer.writeString(offsets[2], object.id);
+  writer.writeString(offsets[3], object.lastPracticedIso);
+  writer.writeLong(offsets[4], object.level);
+  writer.writeStringList(offsets[5], object.links);
+  writer.writeBool(offsets[6], object.locked);
+  writer.writeLong(offsets[7], object.maxLevel);
+  writer.writeLong(offsets[8], object.minParentLevel);
+  writer.writeString(offsets[9], object.notes);
+  writer.writeLong(offsets[10], object.practiceMinutes);
+  writer.writeString(offsets[11], object.title);
+  writer.writeDouble(offsets[12], object.x);
+  writer.writeDouble(offsets[13], object.y);
 }
 
 SkillNodeModel _skillNodeModelDeserialize(
@@ -2091,17 +2324,19 @@ SkillNodeModel _skillNodeModelDeserialize(
           SkillChecklistItem(),
         ) ??
         const <SkillChecklistItem>[],
-    id: reader.readStringOrNull(offsets[1]) ?? '',
-    lastPracticedIso: reader.readStringOrNull(offsets[2]),
-    level: reader.readLongOrNull(offsets[3]) ?? 0,
-    links: reader.readStringList(offsets[4]) ?? const <String>[],
-    locked: reader.readBoolOrNull(offsets[5]) ?? true,
-    maxLevel: reader.readLongOrNull(offsets[6]) ?? 3,
-    minParentLevel: reader.readLongOrNull(offsets[7]) ?? 1,
-    notes: reader.readStringOrNull(offsets[8]) ?? '',
-    title: reader.readStringOrNull(offsets[9]) ?? '',
-    x: reader.readDoubleOrNull(offsets[10]) ?? 0,
-    y: reader.readDoubleOrNull(offsets[11]) ?? 0,
+    iconKey: reader.readStringOrNull(offsets[1]) ?? '',
+    id: reader.readStringOrNull(offsets[2]) ?? '',
+    lastPracticedIso: reader.readStringOrNull(offsets[3]),
+    level: reader.readLongOrNull(offsets[4]) ?? 0,
+    links: reader.readStringList(offsets[5]) ?? const <String>[],
+    locked: reader.readBoolOrNull(offsets[6]) ?? true,
+    maxLevel: reader.readLongOrNull(offsets[7]) ?? 3,
+    minParentLevel: reader.readLongOrNull(offsets[8]) ?? 1,
+    notes: reader.readStringOrNull(offsets[9]) ?? '',
+    practiceMinutes: reader.readLongOrNull(offsets[10]) ?? 0,
+    title: reader.readStringOrNull(offsets[11]) ?? '',
+    x: reader.readDoubleOrNull(offsets[12]) ?? 0,
+    y: reader.readDoubleOrNull(offsets[13]) ?? 0,
   );
   return object;
 }
@@ -2125,24 +2360,28 @@ P _skillNodeModelDeserializeProp<P>(
     case 1:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 2:
-      return (reader.readStringOrNull(offset)) as P;
-    case 3:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 4:
-      return (reader.readStringList(offset) ?? const <String>[]) as P;
-    case 5:
-      return (reader.readBoolOrNull(offset) ?? true) as P;
-    case 6:
-      return (reader.readLongOrNull(offset) ?? 3) as P;
-    case 7:
-      return (reader.readLongOrNull(offset) ?? 1) as P;
-    case 8:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 5:
+      return (reader.readStringList(offset) ?? const <String>[]) as P;
+    case 6:
+      return (reader.readBoolOrNull(offset) ?? true) as P;
+    case 7:
+      return (reader.readLongOrNull(offset) ?? 3) as P;
+    case 8:
+      return (reader.readLongOrNull(offset) ?? 1) as P;
     case 9:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 10:
-      return (reader.readDoubleOrNull(offset) ?? 0) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 11:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 12:
+      return (reader.readDoubleOrNull(offset) ?? 0) as P;
+    case 13:
       return (reader.readDoubleOrNull(offset) ?? 0) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -2200,6 +2439,147 @@ extension SkillNodeModelQueryFilter
         includeLower,
         upper,
         includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'iconKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'iconKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'iconKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'iconKey',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'iconKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'iconKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'iconKey',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'iconKey',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'iconKey', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  iconKeyIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'iconKey', value: ''),
       );
     });
   }
@@ -3008,6 +3388,61 @@ extension SkillNodeModelQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(property: r'notes', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  practiceMinutesEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'practiceMinutes', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  practiceMinutesGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'practiceMinutes',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  practiceMinutesLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'practiceMinutes',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<SkillNodeModel, SkillNodeModel, QAfterFilterCondition>
+  practiceMinutesBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'practiceMinutes',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
       );
     });
   }

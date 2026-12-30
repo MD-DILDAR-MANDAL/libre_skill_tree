@@ -14,6 +14,7 @@ class SkillTreeModel {
   int longestStreak;
   String? lastPracticeDate;
   late List<String> practiceDates;
+  late List<String> practiceLog;
   String? updatedAtIso;
 
   SkillTreeModel({
@@ -25,10 +26,12 @@ class SkillTreeModel {
     this.longestStreak = 0,
     this.lastPracticeDate,
     List<String> practiceDates = const <String>[],
+    List<String> practiceLog = const <String>[],
     this.updatedAtIso,
   }) : nodes = List<SkillNodeModel>.from(nodes),
        edges = List<SkillEdgeModel>.from(edges),
-       practiceDates = List<String>.from(practiceDates);
+       practiceDates = List<String>.from(practiceDates),
+       practiceLog = List<String>.from(practiceLog);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -38,6 +41,7 @@ class SkillTreeModel {
     'longestStreak': longestStreak,
     'lastPracticeDate': lastPracticeDate,
     'practiceDates': practiceDates,
+    'practiceLog': practiceLog,
     'updatedAtIso': updatedAtIso,
     'nodes': nodes.map((e) => e.toJson()).toList(),
     'edges': edges.map((e) => e.toJson()).toList(),
@@ -78,6 +82,11 @@ class SkillTreeModel {
         ? rawPracticeDates.whereType<String>().toList()
         : <String>[];
 
+    final rawPracticeLog = json['practiceLog'];
+    final practiceLog = rawPracticeLog is List
+        ? rawPracticeLog.whereType<String>().toList()
+        : <String>[];
+
     return SkillTreeModel(
       name: name,
       nodes: nodes,
@@ -91,6 +100,7 @@ class SkillTreeModel {
           ? json['lastPracticeDate'] as String
           : null,
       practiceDates: practiceDates,
+      practiceLog: practiceLog,
       updatedAtIso: json['updatedAtIso'] is String
           ? json['updatedAtIso'] as String
           : null,
@@ -135,6 +145,8 @@ class SkillNodeModel {
   late List<SkillChecklistItem> checklist;
   late int minParentLevel;
   String? lastPracticedIso;
+  late int practiceMinutes;
+  late String iconKey;
 
   SkillNodeModel({
     this.id = '',
@@ -149,6 +161,8 @@ class SkillNodeModel {
     List<SkillChecklistItem> checklist = const <SkillChecklistItem>[],
     this.minParentLevel = 1,
     this.lastPracticedIso,
+    this.practiceMinutes = 0,
+    this.iconKey = '',
   }) : links = List<String>.from(links),
        checklist = List<SkillChecklistItem>.from(checklist);
 
@@ -174,6 +188,8 @@ class SkillNodeModel {
           .toList(),
       minParentLevel: minParentLevel,
       lastPracticedIso: lastPracticedIso,
+      practiceMinutes: practiceMinutes,
+      iconKey: iconKey,
     );
   }
 
@@ -190,6 +206,8 @@ class SkillNodeModel {
     'checklist': checklist.map((e) => e.toJson()).toList(),
     'minParentLevel': minParentLevel,
     'lastPracticedIso': lastPracticedIso,
+    'practiceMinutes': practiceMinutes,
+    'iconKey': iconKey,
   };
 
   factory SkillNodeModel.fromJson(Map<String, dynamic> json) {
@@ -236,6 +254,8 @@ class SkillNodeModel {
       lastPracticedIso: json['lastPracticedIso'] is String
           ? json['lastPracticedIso'] as String
           : null,
+      practiceMinutes: _readInt(json['practiceMinutes']),
+      iconKey: json['iconKey'] is String ? json['iconKey'] as String : '',
     );
   }
 }

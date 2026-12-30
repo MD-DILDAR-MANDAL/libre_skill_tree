@@ -405,11 +405,53 @@ int? suggestedLevelFromChecklist(SkillNodeModel node) {
   return 1;
 }
 
-/// Records a daily practice check-in on [nodeId] and updates tree streaks.
+enum SkillTreeFilter { all, inProgress, mastered, locked }
+
+/// Returns nodes matching [query] (title or notes) and [filter].
+List<SkillNodeModel> filterNodes(
+  List<SkillNodeModel> nodes, {
+  String query = '',
+  SkillTreeFilter filter = SkillTreeFilter.all,
+}) {
+  final normalized = query.trim().toLowerCase();
+  return nodes.where((node) {
+    final matchesFilter = switch (filter) {
+      SkillTreeFilter.all => true,
+      SkillTreeFilter.locked => node.locked,
+      SkillTreeFilter.mastered => node.level >= node.maxLevel,
+      SkillTreeFilter.inProgress => !node.locked && node.level < node.maxLevel,
+    };
+    if (!matchesFilter) return false;
+    if (normalized.isEmpty) return true;
+    return node.title.toLowerCase().contains(normalized) ||
+        node.notes.toLowerCase().contains(normalized);
+  }).toList();
+}
+
+/// Returns a map of `YYYY-MM-DD -> activity count` combining `practiceDates` and `practiceLog`.
+Map<String, int> getPracticeCountMap(SkillTreeModel tree) {
+  final counts = <String, int>{};
+  for (final date in tree.practiceDates) {
+    counts[date] = 1;
+  }
+  for (final entry in tree.practiceLog) {
+    final sep = entry.indexOf(':');
+    if (sep <= 0) continue;
+    final date = entry.substring(0, sep);
+    final value = int.tryParse(entry.substring(sep + 1));
+    if (value != null && value > 0) {
+      counts[date] = value;
+    }
+  }
+  return counts;
+}
+
+/// Records a daily practice check-in on [nodeId], optionally adding [minutes], and updates streaks.
 void recordPractice(
   SkillTreeModel tree,
   String nodeId, {
   DateTime? now,
+  int minutes = 0,
 }) {
   final today = now ?? DateTime.now();
   final todayDate = DateTime(today.year, today.month, today.day);
@@ -418,9 +460,23 @@ void recordPractice(
   for (final node in tree.nodes) {
     if (node.id == nodeId) {
       node.lastPracticedIso = todayIso;
+      if (minutes > 0) {
+        node.practiceMinutes += minutes;
+      }
       break;
     }
   }
+
+  // Read existing counts before adding todayIso to practiceDates so a new day starts at 1.
+  final countMap = getPracticeCountMap(tree);
+  countMap[todayIso] = (countMap[todayIso] ?? 0) + 1;
+  final logKeys = countMap.keys.toList()..sort();
+  final trimmedKeys = logKeys.length > 180
+      ? logKeys.sublist(logKeys.length - 180)
+      : logKeys;
+  tree.practiceLog = [
+    for (final key in trimmedKeys) '$key:${countMap[key]}',
+  ];
 
   final dateSet = tree.practiceDates.toSet()..add(todayIso);
   final sortedDates = dateSet.toList()..sort();

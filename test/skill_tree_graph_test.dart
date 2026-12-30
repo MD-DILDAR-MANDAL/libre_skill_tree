@@ -148,6 +148,27 @@ void main() {
       recordPractice(tree, 'root', now: DateTime(2026, 12, 5));
       expect(tree.currentStreak, 1);
       expect(tree.longestStreak, 2);
+
+      // Practice log tracks daily counts and minutes.
+      recordPractice(tree, 'root', now: DateTime(2026, 12, 5), minutes: 25);
+      final counts = getPracticeCountMap(tree);
+      expect(counts['2026-12-01'], 2);
+      expect(counts['2026-12-02'], 1);
+      expect(counts['2026-12-05'], 2);
+      expect(tree.nodes.first.practiceMinutes, 25);
+    });
+
+    test('filters nodes by query and status', () {
+      final nodes = [
+        SkillNodeModel(id: 'a', title: 'Dart Basics', notes: 'types', level: 3, locked: false),
+        SkillNodeModel(id: 'b', title: 'Flutter UI', notes: 'widgets', level: 1, locked: false),
+        SkillNodeModel(id: 'c', title: 'Ship App', notes: 'release', level: 0, locked: true),
+      ];
+
+      expect(filterNodes(nodes, query: 'widgets').map((n) => n.id), ['b']);
+      expect(filterNodes(nodes, filter: SkillTreeFilter.mastered).map((n) => n.id), ['a']);
+      expect(filterNodes(nodes, filter: SkillTreeFilter.inProgress).map((n) => n.id), ['b']);
+      expect(filterNodes(nodes, filter: SkillTreeFilter.locked).map((n) => n.id), ['c']);
     });
   });
 

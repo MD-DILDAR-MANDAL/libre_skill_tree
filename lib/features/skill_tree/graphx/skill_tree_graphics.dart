@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:graphx/graphx.dart';
 import 'package:libre_skill_tree/core/constants/app_colors.dart';
+import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_icons.dart';
 import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dart';
 
 typedef OnSkillNodeTap = void Function(String nodeId);
@@ -16,6 +17,8 @@ class SkillTreeSceneController {
 
   void zoomBy(double factor) => _scene?.zoomBy(factor);
   void resetView() => _scene?.resetView();
+  void focusOnNode(String nodeId, {double targetScale = 1.0}) =>
+      _scene?.focusOnNode(nodeId, targetScale: targetScale);
 }
 
 class SkillTreeScene extends GSprite {
@@ -24,6 +27,8 @@ class SkillTreeScene extends GSprite {
   final bool enableZoom;
   final double initialCameraScale;
   final String? highlightNodeId;
+  final Set<String>? dimmedNodeIds;
+  final Color labelBackgroundColor;
   final SkillTreeSceneController? controller;
 
   SkillTreeScene(
@@ -32,6 +37,8 @@ class SkillTreeScene extends GSprite {
     this.enableZoom = true,
     this.initialCameraScale = 0.72,
     this.highlightNodeId,
+    this.dimmedNodeIds,
+    this.labelBackgroundColor = AppColors.appBackground,
     this.controller,
   });
 
@@ -75,17 +82,41 @@ class SkillTreeScene extends GSprite {
     _centerTree();
   }
 
+  void focusOnNode(String nodeId, {double targetScale = 1.05}) {
+    if (stage == null || stage!.stageWidth <= 0) return;
+    final target = nodesLayer.getChildByName(nodeId);
+    if (target == null) return;
+
+    final clampedScale = targetScale.clamp(0.4, 2.2);
+    final destX = stage!.stageWidth / 2 - target.x * clampedScale;
+    final destY = stage!.stageHeight / 2 - target.y * clampedScale;
+
+    camera.tween(
+      duration: 0.4,
+      x: destX,
+      y: destY,
+      scaleX: clampedScale,
+      scaleY: clampedScale,
+      ease: GEase.easeInOut,
+    );
+  }
+
   void buildNodes() {
     for (final skill in tree.nodes) {
+      final isDimmed =
+          dimmedNodeIds != null && dimmedNodeIds!.contains(skill.id);
       final node = nodesLayer.addChild(
         SkillNode(
           nodeId: skill.id,
           label: skill.title,
           level: skill.level,
           locked: skill.locked,
+          iconKey: skill.iconKey,
+          labelBackgroundColor: labelBackgroundColor,
           checklistDone: skill.checklist.where((item) => item.done).length,
           checklistTotal: skill.checklist.length,
           highlight: highlightNodeId == skill.id,
+          dimmed: isDimmed,
           onNodeTap: onNodeTap,
         ),
       );
@@ -225,9 +256,12 @@ class SkillNode extends GSprite {
   final String label;
   final int level;
   final bool locked;
+  final String iconKey;
+  final Color labelBackgroundColor;
   final int checklistDone;
   final int checklistTotal;
   final bool highlight;
+  final bool dimmed;
   final OnSkillNodeTap onNodeTap;
 
   late GShape glowRing;
@@ -239,17 +273,22 @@ class SkillNode extends GSprite {
     required this.level,
     required this.onNodeTap,
     this.locked = false,
+    this.iconKey = '',
+    this.labelBackgroundColor = AppColors.appBackground,
     this.checklistDone = 0,
     this.checklistTotal = 0,
     this.highlight = false,
+    this.dimmed = false,
   });
 
   @override
   void addedToStage() {
+    alpha = dimmed ? 0.28 : 1.0;
     const double ringRadius = 40;
     final primaryColor = locked ? AppColors.lockedBorder : AppColors.levelColor(level);
     final accentColor = locked ? AppColors.lockedFill : AppColors.levelAccent(level);
     final levelName = locked ? 'Locked' : AppColors.levelLabel(level);
+    final customIcon = iconDataForKey(iconKey);
 
     // Soft outer glow behind unlocked nodes (stronger for Veteran/Master).
     glowRing = addChild(GShape());
@@ -290,26 +329,56 @@ class SkillNode extends GSprite {
         .drawCircle(0, 0, ringRadius - 10)
         .endFill();
 
-    final levelText = addChild(
-      GText(
-        text: levelName,
-        textStyle: TextStyle(
-          fontFamily: 'Oxanium',
-          color: locked ? AppColors.textSecondary : accentColor,
-          fontSize: locked ? 12 : 13,
-          fontWeight: FontWeight.bold,
+    if (customIcon != null && !locked) {
+      final iconText = addChild(
+        GText(
+          text: String.fromCharCode(customIcon.codePoint),
+          textStyle: TextStyle(
+            fontFamily: customIcon.fontFamily,
+            package: customIcon.fontPackage,
+            color: accentColor,
+            fontSize: 22,
+          ),
         ),
-      ),
-    );
-    levelText.alignPivot();
-    levelText.y = 0;
+      );
+      iconText.alignPivot();
+      iconText.y = -7;
+
+      final levelText = addChild(
+        GText(
+          text: levelName,
+          textStyle: TextStyle(
+            fontFamily: 'Oxanium',
+            color: accentColor,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      );
+      levelText.alignPivot();
+      levelText.y = 13;
+    } else {
+      final levelText = addChild(
+        GText(
+          text: levelName,
+          textStyle: TextStyle(
+            fontFamily: 'Oxanium',
+            color: locked ? AppColors.textSecondary : accentColor,
+            fontSize: locked ? 12 : 13,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      );
+      levelText.alignPivot();
+      levelText.y = 0;
+    }
 
     final formattedLabel = _formatLabel(label);
     final nodeNameText = addChild(
       GText(
         text: formattedLabel,
         textStyle: TextStyle(
-          backgroundColor: AppColors.appBackground,
+          backgroundColor: labelBackgroundColor,
           fontFamily: 'Oxanium',
           color: locked ? AppColors.textSecondary : AppColors.accentAmber,
           fontSize: 13,

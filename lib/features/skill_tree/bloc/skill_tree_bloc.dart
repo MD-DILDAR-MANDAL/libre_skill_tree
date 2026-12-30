@@ -9,9 +9,68 @@ import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dar
 import 'package:libre_skill_tree/features/skill_tree/repository/skill_tree_repository.dart';
 import 'package:libre_skill_tree/features/skill_tree/screens/skill_tree_screen.dart';
 
+class _TreeSnapshot {
+  _TreeSnapshot(SkillTreeModel source)
+    : id = source.id,
+      name = source.name,
+      enforceLocks = source.enforceLocks,
+      currentStreak = source.currentStreak,
+      longestStreak = source.longestStreak,
+      lastPracticeDate = source.lastPracticeDate,
+      practiceDates = List<String>.from(source.practiceDates),
+      practiceLog = List<String>.from(source.practiceLog),
+      nodes = source.nodes.map((n) => n.copy()).toList(),
+      edges = source.edges
+          .map(
+            (e) => SkillEdgeModel(
+              fromNodeId: e.fromNodeId,
+              toNodeId: e.toNodeId,
+            ),
+          )
+          .toList();
+
+  final int id;
+  final String name;
+  final bool enforceLocks;
+  final int currentStreak;
+  final int longestStreak;
+  final String? lastPracticeDate;
+  final List<String> practiceDates;
+  final List<String> practiceLog;
+  final List<SkillNodeModel> nodes;
+  final List<SkillEdgeModel> edges;
+
+  SkillTreeModel toModel() {
+    final model = SkillTreeModel(
+      name: name,
+      nodes: nodes.map((n) => n.copy()).toList(),
+      edges: edges
+          .map(
+            (e) => SkillEdgeModel(
+              fromNodeId: e.fromNodeId,
+              toNodeId: e.toNodeId,
+            ),
+          )
+          .toList(),
+      enforceLocks: enforceLocks,
+      currentStreak: currentStreak,
+      longestStreak: longestStreak,
+      lastPracticeDate: lastPracticeDate,
+      practiceDates: List<String>.from(practiceDates),
+      practiceLog: List<String>.from(practiceLog),
+    );
+    model.id = id;
+    return model;
+  }
+}
+
 class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
   final SkillTreeRepository repository;
   int _revision = 0;
+  bool _oledMode = false;
+  final List<_TreeSnapshot> _undoStack = <_TreeSnapshot>[];
+  final List<_TreeSnapshot> _redoStack = <_TreeSnapshot>[];
+  static const int _maxHistory = 25;
 
   SkillTreeBloc(this.repository) : super(SkillTreeState()) {
     on<LoadInitialTreeData>(_onLoadInitialTreeData);
@@ -29,9 +88,26 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     on<UpdateNodeDetails>(_onUpdateNodeDetails);
     on<ToggleChecklistItem>(_onToggleChecklistItem);
     on<CheckInNode>(_onCheckInNode);
+    on<LogPracticeSession>(_onLogPracticeSession);
     on<DeleteNode>(_onDeleteNode);
     on<RealignTree>(_onRealignTree);
+    on<UndoAction>(_onUndo);
+    on<RedoAction>(_onRedo);
+    on<ToggleOledTheme>(_onToggleOledTheme);
     on<ClearNotification>(_onClearNotification);
+  }
+
+  void _pushUndo(SkillTreeModel tree) {
+    _undoStack.add(_TreeSnapshot(tree));
+    if (_undoStack.length > _maxHistory) {
+      _undoStack.removeAt(0);
+    }
+    _redoStack.clear();
+  }
+
+  void _clearHistory() {
+    _undoStack.clear();
+    _redoStack.clear();
   }
 
   Future<void> _emitWithReload(
@@ -63,6 +139,9 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
         message: message,
         isErrorMessage: isErrorMessage,
         lastLeveledUpNodeId: lastLeveledUpNodeId,
+        canUndo: _undoStack.isNotEmpty,
+        canRedo: _redoStack.isNotEmpty,
+        oledMode: _oledMode,
         revision: _revision,
       ),
     );
@@ -91,6 +170,29 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     );
   }
 
+  void _emitNotice(
+    Emitter<SkillTreeState> emit,
+    String message, {
+    bool isError = true,
+  }) {
+    _revision += 1;
+    emit(
+      SkillTreeState(
+        trees: state.trees,
+        activeTree: state.activeTree,
+        status: isError
+            ? SkillTreeStateStatus.error
+            : SkillTreeStateStatus.loaded,
+        message: message,
+        isErrorMessage: isError,
+        canUndo: _undoStack.isNotEmpty,
+        canRedo: _redoStack.isNotEmpty,
+        oledMode: _oledMode,
+        revision: _revision,
+      ),
+    );
+  }
+
   Future<void> _onLoadInitialTreeData(
     LoadInitialTreeData event,
     Emitter<SkillTreeState> emit,
@@ -103,6 +205,9 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     SelectTree event,
     Emitter<SkillTreeState> emit,
   ) async {
+    if (state.activeTree?.id != event.treeId) {
+      _clearHistory();
+    }
     await _emitWithReload(emit, activeTreeId: event.treeId);
   }
 
@@ -136,6 +241,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
       );
     }
 
+    _clearHistory();
     await _saveAndEmit(
       newTree,
       emit,
@@ -156,6 +262,9 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     if (index == -1) return;
 
     final tree = trees[index];
+    if (state.activeTree?.id == tree.id) {
+      _pushUndo(tree);
+    }
     tree.name = trimmed;
     await _saveAndEmit(tree, emit, message: 'Renamed tree to "$trimmed"');
   }
@@ -164,6 +273,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     DeleteTree event,
     Emitter<SkillTreeState> emit,
   ) async {
+    _clearHistory();
     await repository.deleteTreeById(event.treeId);
     await _emitWithReload(emit, message: 'Deleted skill tree');
   }
@@ -174,6 +284,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
   ) async {
     try {
       final tree = decodeTreeJson(event.jsonString);
+      _clearHistory();
       await _saveAndEmit(
         tree,
         emit,
@@ -181,17 +292,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
         message: 'Imported "${tree.name}" (${tree.nodes.length} skills)',
       );
     } on FormatException catch (e) {
-      _revision += 1;
-      emit(
-        SkillTreeState(
-          trees: state.trees,
-          activeTree: state.activeTree,
-          status: SkillTreeStateStatus.error,
-          message: 'Import failed: ${e.message}',
-          isErrorMessage: true,
-          revision: _revision,
-        ),
-      );
+      _emitNotice(emit, 'Import failed: ${e.message}');
     }
   }
 
@@ -201,6 +302,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
   ) async {
     final tree = state.activeTree;
     if (tree == null) return;
+    _pushUndo(tree);
     tree.enforceLocks = event.enabled;
     await _saveAndEmit(
       tree,
@@ -218,6 +320,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     final tree = state.activeTree;
     if (tree == null) return;
 
+    _pushUndo(tree);
     final newId = generateSkillId('skill');
     final newNode = SkillNodeModel(
       id: newId,
@@ -246,35 +349,16 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
           e.fromNodeId == event.fromNodeId && e.toNodeId == event.toNodeId,
     );
     if (exists) {
-      _revision += 1;
-      emit(
-        SkillTreeState(
-          trees: state.trees,
-          activeTree: tree,
-          status: SkillTreeStateStatus.loaded,
-          message: 'Prerequisite already linked',
-          isErrorMessage: true,
-          revision: _revision,
-        ),
-      );
+      _emitNotice(emit, 'Prerequisite already linked');
       return;
     }
 
     if (wouldCreateCycle(tree.edges, event.fromNodeId, event.toNodeId)) {
-      _revision += 1;
-      emit(
-        SkillTreeState(
-          trees: state.trees,
-          activeTree: tree,
-          status: SkillTreeStateStatus.loaded,
-          message: 'Cannot add prerequisite: would create a cycle',
-          isErrorMessage: true,
-          revision: _revision,
-        ),
-      );
+      _emitNotice(emit, 'Cannot add prerequisite: would create a cycle');
       return;
     }
 
+    _pushUndo(tree);
     tree.edges = [
       ...tree.edges,
       SkillEdgeModel(fromNodeId: event.fromNodeId, toNodeId: event.toNodeId),
@@ -296,20 +380,14 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
 
     final parentCount = getParentIds(tree.edges, event.toNodeId).length;
     if (parentCount <= 1 && event.toNodeId != 'root') {
-      _revision += 1;
-      emit(
-        SkillTreeState(
-          trees: state.trees,
-          activeTree: tree,
-          status: SkillTreeStateStatus.loaded,
-          message: 'Keep at least one prerequisite so this skill stays connected',
-          isErrorMessage: true,
-          revision: _revision,
-        ),
+      _emitNotice(
+        emit,
+        'Keep at least one prerequisite so this skill stays connected',
       );
       return;
     }
 
+    _pushUndo(tree);
     tree.edges = tree.edges
         .where(
           (e) =>
@@ -355,21 +433,16 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     };
 
     if (tree.enforceLocks && node.locked && newLevel > 0) {
-      _revision += 1;
-      emit(
-        SkillTreeState(
-          trees: state.trees,
-          activeTree: tree,
-          status: SkillTreeStateStatus.loaded,
-          message:
-              'Unlock prerequisites first (or disable prerequisite locks)',
-          isErrorMessage: true,
-          revision: _revision,
-        ),
+      _emitNotice(
+        emit,
+        'Unlock prerequisites first (or disable prerequisite locks)',
       );
       return;
     }
 
+    if (previousLevel == newLevel) return;
+
+    _pushUndo(tree);
     node.level = newLevel;
     final leveledUp = newLevel > previousLevel;
     if (leveledUp) {
@@ -380,7 +453,9 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
       tree,
       emit,
       lastLeveledUpNodeId: leveledUp ? node.id : null,
-      message: leveledUp ? '${node.title} reached ${node.level == 3 ? "Master" : node.level == 2 ? "Veteran" : "Rookie"}!' : null,
+      message: leveledUp
+          ? '${node.title} reached ${node.level == 3 ? "Master" : node.level == 2 ? "Veteran" : "Rookie"}!'
+          : null,
     );
   }
 
@@ -394,6 +469,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     final trimmed = event.newTitle.trim();
     if (trimmed.isEmpty) return;
 
+    _pushUndo(tree);
     for (final node in tree.nodes) {
       if (node.id == event.nodeId) {
         node.title = trimmed;
@@ -411,6 +487,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     final tree = state.activeTree;
     if (tree == null) return;
 
+    _pushUndo(tree);
     for (final node in tree.nodes) {
       if (node.id == event.nodeId) {
         if (event.title != null && event.title!.trim().isNotEmpty) {
@@ -428,6 +505,9 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
         if (event.minParentLevel != null) {
           node.minParentLevel = event.minParentLevel!.clamp(0, 3);
         }
+        if (event.iconKey != null) {
+          node.iconKey = event.iconKey!;
+        }
         break;
       }
     }
@@ -442,6 +522,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     final tree = state.activeTree;
     if (tree == null) return;
 
+    _pushUndo(tree);
     for (final node in tree.nodes) {
       if (node.id == event.nodeId) {
         for (final item in node.checklist) {
@@ -467,12 +548,30 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     final tree = state.activeTree;
     if (tree == null) return;
 
+    _pushUndo(tree);
     recordPractice(tree, event.nodeId);
     await _saveAndEmit(
       tree,
       emit,
       lastLeveledUpNodeId: event.nodeId,
       message: 'Checked in! Streak: ${tree.currentStreak} day(s)',
+    );
+  }
+
+  Future<void> _onLogPracticeSession(
+    LogPracticeSession event,
+    Emitter<SkillTreeState> emit,
+  ) async {
+    final tree = state.activeTree;
+    if (tree == null || event.minutes <= 0) return;
+
+    _pushUndo(tree);
+    recordPractice(tree, event.nodeId, minutes: event.minutes);
+    await _saveAndEmit(
+      tree,
+      emit,
+      lastLeveledUpNodeId: event.nodeId,
+      message: 'Logged ${event.minutes}m practice • ${tree.currentStreak}d streak',
     );
   }
 
@@ -484,11 +583,13 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     if (tree == null) return;
 
     if (event.nodeId == 'root') {
+      _clearHistory();
       await repository.deleteTreeById(tree.id);
       await _emitWithReload(emit, message: 'Deleted "${tree.name}"');
       return;
     }
 
+    _pushUndo(tree);
     final removedIds = getIdsToRemoveOnDelete(
       tree.nodes,
       tree.edges,
@@ -514,6 +615,60 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     );
   }
 
+  Future<void> _onUndo(
+    UndoAction event,
+    Emitter<SkillTreeState> emit,
+  ) async {
+    final current = state.activeTree;
+    if (current == null || _undoStack.isEmpty) return;
+
+    _redoStack.add(_TreeSnapshot(current));
+    final previous = _undoStack.removeLast().toModel();
+    await _saveAndEmit(
+      previous,
+      emit,
+      relayout: true,
+      message: 'Undid last change',
+    );
+  }
+
+  Future<void> _onRedo(
+    RedoAction event,
+    Emitter<SkillTreeState> emit,
+  ) async {
+    final current = state.activeTree;
+    if (current == null || _redoStack.isEmpty) return;
+
+    _undoStack.add(_TreeSnapshot(current));
+    final restored = _redoStack.removeLast().toModel();
+    await _saveAndEmit(
+      restored,
+      emit,
+      relayout: true,
+      message: 'Redid change',
+    );
+  }
+
+  void _onToggleOledTheme(
+    ToggleOledTheme event,
+    Emitter<SkillTreeState> emit,
+  ) {
+    _oledMode = !_oledMode;
+    _revision += 1;
+    emit(
+      SkillTreeState(
+        trees: state.trees,
+        activeTree: state.activeTree,
+        status: state.status,
+        canUndo: _undoStack.isNotEmpty,
+        canRedo: _redoStack.isNotEmpty,
+        oledMode: _oledMode,
+        message: _oledMode ? 'OLED Black theme enabled' : 'Classic Indigo theme enabled',
+        revision: _revision,
+      ),
+    );
+  }
+
   void _onClearNotification(
     ClearNotification event,
     Emitter<SkillTreeState> emit,
@@ -524,6 +679,9 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
         activeTree: state.activeTree,
         status: state.status,
         lastLeveledUpNodeId: state.lastLeveledUpNodeId,
+        canUndo: _undoStack.isNotEmpty,
+        canRedo: _redoStack.isNotEmpty,
+        oledMode: _oledMode,
         revision: state.revision,
       ),
     );

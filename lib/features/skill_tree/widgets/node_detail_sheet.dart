@@ -6,8 +6,10 @@ import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_bloc.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_event.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_state.dart';
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_graph.dart';
+import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_icons.dart';
 import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dart';
 import 'package:libre_skill_tree/features/skill_tree/screens/skill_tree_screen.dart';
+import 'package:libre_skill_tree/features/skill_tree/widgets/node_focus_timer.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/tree_dialogs.dart';
 
 Future<void> showNodeDetailSheet(BuildContext context, String nodeId) async {
@@ -361,6 +363,60 @@ class _NodeDetailSheetState extends State<_NodeDetailSheet> {
                           label: const Text('Add Child'),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Focus Timer
+                    NodeFocusTimer(
+                      totalMinutesLogged: node.practiceMinutes,
+                      onLogMinutes: (minutes) {
+                        context.read<SkillTreeBloc>().add(
+                          LogPracticeSession(node.id, minutes),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Custom Icon Picker
+                    const _SectionTitle('Node Icon'),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      height: 44,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: skillNodeIcons.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(width: 6),
+                        itemBuilder: (context, index) {
+                          final option = skillNodeIcons[index];
+                          final selected = node.iconKey == option.key;
+                          return ChoiceChip(
+                            avatar: Icon(
+                              option.icon,
+                              size: 16,
+                              color: selected
+                                  ? AppColors.accentAmber
+                                  : AppColors.textSecondary,
+                            ),
+                            label: Text(option.label),
+                            selected: selected,
+                            selectedColor: AppColors.surfaceElevated,
+                            backgroundColor: AppColors.surfaceCard,
+                            labelStyle: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 12,
+                            ),
+                            onSelected: (_) {
+                              context.read<SkillTreeBloc>().add(
+                                UpdateNodeDetails(
+                                  nodeId: node.id,
+                                  iconKey: option.key,
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
                     ),
                     const SizedBox(height: 16),
 

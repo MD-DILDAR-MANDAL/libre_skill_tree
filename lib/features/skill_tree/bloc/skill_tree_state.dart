@@ -11,6 +11,9 @@ class SkillTreeState {
     this.message,
     this.isErrorMessage = false,
     this.lastLeveledUpNodeId,
+    this.canUndo = false,
+    this.canRedo = false,
+    this.oledMode = false,
     this.revision = 0,
   }) : trees = List<SkillTreeModel>.from(trees ?? const <SkillTreeModel>[]);
 
@@ -21,5 +24,8 @@ class SkillTreeState {
   final String? message;
   final bool isErrorMessage;
   final String? lastLeveledUpNodeId;
+  final bool canUndo;
+  final bool canRedo;
+  final bool oledMode;
   final int revision;
 }

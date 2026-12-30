@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:graphx/graphx.dart';
 import 'package:libre_skill_tree/core/constants/app_colors.dart';
+import 'package:libre_skill_tree/features/home/widgets/activity_heatmap.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_bloc.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_event.dart';
 import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_state.dart';
@@ -76,6 +77,10 @@ class _HomeScreenState extends State<HomeScreen> {
       body: BlocBuilder<SkillTreeBloc, SkillTreeState>(
         builder: (context, state) {
           final activeTree = state.activeTree;
+          final pageBg =
+              state.oledMode ? Colors.black : AppColors.appBackground;
+          final cardBg =
+              state.oledMode ? const Color(0xFF11131C) : AppColors.surfaceCard;
           if (activeTree == null) {
             return SafeArea(
               child: Center(
@@ -163,6 +168,21 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontWeight: FontWeight.bold,
                             fontFamily: 'Oxanium',
                           ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: state.oledMode
+                            ? 'Switch to Classic Indigo'
+                            : 'Switch to OLED Black',
+                        onPressed: () =>
+                            context.read<SkillTreeBloc>().add(ToggleOledTheme()),
+                        icon: Icon(
+                          state.oledMode
+                              ? Icons.dark_mode
+                              : Icons.light_mode_outlined,
+                          color: state.oledMode
+                              ? AppColors.accentAmber
+                              : Colors.white,
                         ),
                       ),
                       IconButton(
@@ -327,7 +347,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
+
+                // Activity Heatmap
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: ActivityHeatmap(
+                    tree: activeTree,
+                    weeks: 12,
+                    surfaceColor: cardBg,
+                  ),
+                ),
+                const SizedBox(height: 10),
 
                 // Shareable tree preview
                 Expanded(
@@ -338,7 +369,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: RepaintBoundary(
                         key: _shareKey,
                         child: Container(
-                          color: AppColors.appBackground,
+                          color: pageBg,
                           child: Stack(
                             children: [
                               SceneBuilderWidget(
@@ -351,6 +382,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     activeTree,
                                     enableZoom: true,
                                     initialCameraScale: 0.48,
+                                    labelBackgroundColor: pageBg,
                                     controller: _sceneController,
                                     highlightNodeId: state.lastLeveledUpNodeId,
                                     onNodeTap: (id) =>
