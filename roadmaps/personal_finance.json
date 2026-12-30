@@ -1,0 +1,70 @@
+{
+  "name": "Personal Finance",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Track & Budget",
+      "level": 0,
+      "iconKey": "book",
+      "notes": "Track every expense for 30 days and know your monthly cash flow.",
+      "checklist": [
+        { "id": "pf1", "text": "List fixed vs variable bills", "done": false },
+        { "id": "pf2", "text": "Cancel unused subscriptions", "done": false }
+      ]
+    },
+    {
+      "id": "emergency",
+      "title": "Emergency Fund",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 1,
+      "notes": "Save 3-6 months of living expenses in a safe liquid account.",
+      "checklist": [
+        { "id": "pf3", "text": "Save first 1 month buffer", "done": false },
+        { "id": "pf4", "text": "Reach 3-6 month target", "done": false }
+      ]
+    },
+    {
+      "id": "debt",
+      "title": "Debt Payoff",
+      "level": 0,
+      "iconKey": "fitness",
+      "minParentLevel": 1,
+      "notes": "Eliminate high-interest credit card or consumer debt systematically."
+    },
+    {
+      "id": "investing",
+      "title": "Index Investing",
+      "level": 0,
+      "iconKey": "rocket",
+      "minParentLevel": 2,
+      "notes": "Automate low-cost diversified investments every payday."
+    },
+    {
+      "id": "taxes",
+      "title": "Tax Optimization",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Use tax-advantaged accounts and plan annual filings early."
+    },
+    {
+      "id": "fi",
+      "title": "Financial Freedom",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Review net worth quarterly and stay consistent for the long run."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "emergency" },
+    { "fromNodeId": "root", "toNodeId": "debt" },
+    { "fromNodeId": "root", "toNodeId": "taxes" },
+    { "fromNodeId": "emergency", "toNodeId": "investing" },
+    { "fromNodeId": "debt", "toNodeId": "investing" },
+    { "fromNodeId": "investing", "toNodeId": "fi" },
+    { "fromNodeId": "taxes", "toNodeId": "fi" }
+  ]
+}

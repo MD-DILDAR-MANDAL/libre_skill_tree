@@ -1,0 +1,68 @@
+{
+  "name": "Learn Any Language",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Sounds & Script",
+      "level": 0,
+      "iconKey": "music",
+      "notes": "Learn pronunciation rules, alphabet/characters, and basic greetings.",
+      "checklist": [
+        { "id": "ll1", "text": "Read basic script without transliteration", "done": false }
+      ]
+    },
+    {
+      "id": "vocab",
+      "title": "Top 500 Words",
+      "level": 0,
+      "iconKey": "book",
+      "minParentLevel": 1,
+      "notes": "Use spaced repetition (Anki) for high-frequency words in sentences.",
+      "checklist": [
+        { "id": "ll2", "text": "Learn first 100 words", "done": false },
+        { "id": "ll3", "text": "Reach 500 active words", "done": false }
+      ]
+    },
+    {
+      "id": "grammar",
+      "title": "Core Grammar",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Present/past/future tense, word order, and asking questions."
+    },
+    {
+      "id": "listening",
+      "title": "Daily Listening",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 1,
+      "notes": "Comprehensible input: beginner podcasts, shows, and graded readers."
+    },
+    {
+      "id": "speaking",
+      "title": "Speaking Practice",
+      "level": 0,
+      "iconKey": "chat",
+      "minParentLevel": 2,
+      "notes": "Shadow native audio and record 3-minute voice journals daily."
+    },
+    {
+      "id": "conversation",
+      "title": "15-Min Chats",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Hold unscripted conversations with a tutor or language partner."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "vocab" },
+    { "fromNodeId": "root", "toNodeId": "grammar" },
+    { "fromNodeId": "vocab", "toNodeId": "listening" },
+    { "fromNodeId": "grammar", "toNodeId": "speaking" },
+    { "fromNodeId": "listening", "toNodeId": "speaking" },
+    { "fromNodeId": "speaking", "toNodeId": "conversation" }
+  ]
+}

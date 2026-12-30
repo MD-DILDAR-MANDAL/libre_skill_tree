@@ -1,0 +1,66 @@
+{
+  "name": "Chess Improvement",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Checkmates & Rules",
+      "level": 0,
+      "iconKey": "book",
+      "notes": "Master ladder, queen+king, and rook+king checkmates without blundering.",
+      "checklist": [
+        { "id": "ch1", "text": "Mate with R+K consistently", "done": false },
+        { "id": "ch2", "text": "Check for hanging pieces every move", "done": false }
+      ]
+    },
+    {
+      "id": "openings",
+      "title": "Opening Principles",
+      "level": 0,
+      "iconKey": "rocket",
+      "minParentLevel": 1,
+      "notes": "Control the center, develop pieces, castle early — skip memorizing traps."
+    },
+    {
+      "id": "tactics",
+      "title": "Tactics & Puzzles",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 1,
+      "notes": "Practice forks, pins, skewers, and discovered attacks daily."
+    },
+    {
+      "id": "endgames",
+      "title": "Endgame Basics",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Opposition, active king, passed pawns, and rook endgame basics."
+    },
+    {
+      "id": "review",
+      "title": "Game Analysis",
+      "level": 0,
+      "iconKey": "brush",
+      "minParentLevel": 2,
+      "notes": "Review every slow game without an engine first, then verify blunders."
+    },
+    {
+      "id": "play",
+      "title": "Steady Climb",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Play rapid/classical games consistently and track recurring mistakes."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "openings" },
+    { "fromNodeId": "root", "toNodeId": "tactics" },
+    { "fromNodeId": "root", "toNodeId": "endgames" },
+    { "fromNodeId": "openings", "toNodeId": "review" },
+    { "fromNodeId": "tactics", "toNodeId": "review" },
+    { "fromNodeId": "endgames", "toNodeId": "play" },
+    { "fromNodeId": "review", "toNodeId": "play" }
+  ]
+}

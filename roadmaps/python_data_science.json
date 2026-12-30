@@ -1,0 +1,71 @@
+{
+  "name": "Python & Data Science",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Python Basics",
+      "level": 0,
+      "iconKey": "code",
+      "notes": "Lists, dicts, comprehensions, functions, and virtual environments.",
+      "links": ["https://docs.python.org/3/tutorial/"],
+      "checklist": [
+        { "id": "py1", "text": "Write 5 small CLI scripts", "done": false },
+        { "id": "py2", "text": "Master list/dict comprehensions", "done": false }
+      ]
+    },
+    {
+      "id": "pandas",
+      "title": "NumPy & Pandas",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 1,
+      "notes": "Load CSVs, clean missing values, groupBy, joins, and transforms.",
+      "checklist": [
+        { "id": "py3", "text": "Clean a messy real-world dataset", "done": false }
+      ]
+    },
+    {
+      "id": "viz",
+      "title": "Data Viz",
+      "level": 0,
+      "iconKey": "brush",
+      "minParentLevel": 1,
+      "notes": "Plot clear stories with Matplotlib, Seaborn, or Plotly."
+    },
+    {
+      "id": "stats",
+      "title": "SQL & Stats",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Window functions, distributions, hypothesis tests, and correlation."
+    },
+    {
+      "id": "ml",
+      "title": "Machine Learning",
+      "level": 0,
+      "iconKey": "book",
+      "minParentLevel": 2,
+      "notes": "Train/test splits, regression, trees, cross-validation, and metrics.",
+      "links": ["https://scikit-learn.org/stable/user_guide.html"]
+    },
+    {
+      "id": "projects",
+      "title": "ML Portfolio",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Publish 2 end-to-end notebooks with clear findings and charts."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "pandas" },
+    { "fromNodeId": "root", "toNodeId": "stats" },
+    { "fromNodeId": "pandas", "toNodeId": "viz" },
+    { "fromNodeId": "pandas", "toNodeId": "ml" },
+    { "fromNodeId": "stats", "toNodeId": "ml" },
+    { "fromNodeId": "viz", "toNodeId": "projects" },
+    { "fromNodeId": "ml", "toNodeId": "projects" }
+  ]
+}

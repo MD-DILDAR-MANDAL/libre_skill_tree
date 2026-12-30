@@ -1,0 +1,66 @@
+{
+  "name": "Mindfulness & Focus",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Sleep & Routine",
+      "level": 0,
+      "iconKey": "bolt",
+      "notes": "Consistent wake time, morning daylight, and wind-down before bed.",
+      "checklist": [
+        { "id": "mf1", "text": "No screens 30 min before bed", "done": false },
+        { "id": "mf2", "text": "7+ hours sleep for 5 days", "done": false }
+      ]
+    },
+    {
+      "id": "breath",
+      "title": "Breathwork",
+      "level": 0,
+      "iconKey": "fitness",
+      "minParentLevel": 1,
+      "notes": "Use 4-7-8 or box breathing during stress transitions."
+    },
+    {
+      "id": "meditation",
+      "title": "Daily Meditation",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Start with 5 minutes daily, gently returning attention to breath."
+    },
+    {
+      "id": "digital",
+      "title": "Digital Hygiene",
+      "level": 0,
+      "iconKey": "code",
+      "minParentLevel": 1,
+      "notes": "Silence non-human notifications and batch-check messages."
+    },
+    {
+      "id": "journal",
+      "title": "Journaling",
+      "level": 0,
+      "iconKey": "book",
+      "minParentLevel": 1,
+      "notes": "Daily 3-line reflection: win, blocker, tomorrow's priority."
+    },
+    {
+      "id": "focus",
+      "title": "Deep Calm Focus",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Sustain distraction-free 45-minute work blocks with calm recovery."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "breath" },
+    { "fromNodeId": "root", "toNodeId": "digital" },
+    { "fromNodeId": "breath", "toNodeId": "meditation" },
+    { "fromNodeId": "root", "toNodeId": "journal" },
+    { "fromNodeId": "meditation", "toNodeId": "focus" },
+    { "fromNodeId": "digital", "toNodeId": "focus" },
+    { "fromNodeId": "journal", "toNodeId": "focus" }
+  ]
+}

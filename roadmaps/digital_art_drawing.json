@@ -1,0 +1,66 @@
+{
+  "name": "Drawing & Illustration",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Lines & Shapes",
+      "level": 0,
+      "iconKey": "brush",
+      "notes": "Draw from the shoulder: confident lines, ellipses, and basic solids.",
+      "checklist": [
+        { "id": "da1", "text": "10 min daily line warmups", "done": false },
+        { "id": "da2", "text": "Draw 250 rotated boxes", "done": false }
+      ]
+    },
+    {
+      "id": "perspective",
+      "title": "Perspective",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Practice 1-, 2-, and 3-point perspective with horizon lines."
+    },
+    {
+      "id": "values",
+      "title": "Light & Shadow",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 1,
+      "notes": "Separate light and shadow shapes; study cast shadows and edges."
+    },
+    {
+      "id": "gesture",
+      "title": "Gesture & Anatomy",
+      "level": 0,
+      "iconKey": "fitness",
+      "minParentLevel": 1,
+      "notes": "Timed 60-second pose sketches and proportional landmarks."
+    },
+    {
+      "id": "color",
+      "title": "Color Theory",
+      "level": 0,
+      "iconKey": "music",
+      "minParentLevel": 2,
+      "notes": "Hue, saturation, value harmony, and warm vs cool lighting."
+    },
+    {
+      "id": "pieces",
+      "title": "Finished Art",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Complete 3 polished illustrations from thumbnail to final render."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "perspective" },
+    { "fromNodeId": "root", "toNodeId": "values" },
+    { "fromNodeId": "root", "toNodeId": "gesture" },
+    { "fromNodeId": "values", "toNodeId": "color" },
+    { "fromNodeId": "perspective", "toNodeId": "pieces" },
+    { "fromNodeId": "gesture", "toNodeId": "pieces" },
+    { "fromNodeId": "color", "toNodeId": "pieces" }
+  ]
+}

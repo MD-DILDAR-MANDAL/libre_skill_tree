@@ -1,0 +1,64 @@
+{
+  "name": "Public Speaking",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Manage Nerves",
+      "level": 0,
+      "iconKey": "brain",
+      "notes": "Box breathing, grounding posture, and practicing opening lines out loud.",
+      "checklist": [
+        { "id": "ps1", "text": "Record a 2-minute selfie video", "done": false }
+      ]
+    },
+    {
+      "id": "structure",
+      "title": "Structure & Hook",
+      "level": 0,
+      "iconKey": "book",
+      "minParentLevel": 1,
+      "notes": "One clear message, strong opening hook, 3 supporting points, crisp close."
+    },
+    {
+      "id": "voice",
+      "title": "Voice & Pacing",
+      "level": 0,
+      "iconKey": "music",
+      "minParentLevel": 1,
+      "notes": "Cut filler words, pause intentionally, vary volume and tempo."
+    },
+    {
+      "id": "story",
+      "title": "Storytelling",
+      "level": 0,
+      "iconKey": "chat",
+      "minParentLevel": 1,
+      "notes": "Use concrete scenes, stakes, and takeaways instead of bullet dumps."
+    },
+    {
+      "id": "qa",
+      "title": "Handling Q&A",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 2,
+      "notes": "Listen fully, reframe the question, answer concisely, admit unknowns."
+    },
+    {
+      "id": "talk",
+      "title": "Deliver Live Talk",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Give a 10+ minute presentation at work, school, or a meetup."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "structure" },
+    { "fromNodeId": "root", "toNodeId": "voice" },
+    { "fromNodeId": "structure", "toNodeId": "story" },
+    { "fromNodeId": "voice", "toNodeId": "qa" },
+    { "fromNodeId": "story", "toNodeId": "talk" },
+    { "fromNodeId": "qa", "toNodeId": "talk" }
+  ]
+}

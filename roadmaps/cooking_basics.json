@@ -1,0 +1,65 @@
+{
+  "name": "Home Cooking Mastery",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Knife Skills",
+      "level": 0,
+      "iconKey": "bolt",
+      "notes": "Keep knives sharp; learn safe claw grip, dice, julienne, and mince.",
+      "checklist": [
+        { "id": "ck1", "text": "Dice an onion evenly", "done": false },
+        { "id": "ck2", "text": "Practice mise en place", "done": false }
+      ]
+    },
+    {
+      "id": "heat",
+      "title": "Heat & Seasoning",
+      "level": 0,
+      "iconKey": "fitness",
+      "minParentLevel": 1,
+      "notes": "Balance salt, fat, acid, and heat; sear without crowding the pan."
+    },
+    {
+      "id": "sauces",
+      "title": "Sauces & Stocks",
+      "level": 0,
+      "iconKey": "brush",
+      "minParentLevel": 1,
+      "notes": "Master pan sauces, vinaigrettes, stir-fry glazes, and basic broth."
+    },
+    {
+      "id": "mealprep",
+      "title": "Meal Prep",
+      "level": 0,
+      "iconKey": "book",
+      "minParentLevel": 1,
+      "notes": "Batch-cook grains, proteins, and veggies for effortless weekdays."
+    },
+    {
+      "id": "baking",
+      "title": "Baking Basics",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Weigh ingredients and learn one go-to bread, flatbread, or dessert."
+    },
+    {
+      "id": "dinner",
+      "title": "Host a Dinner",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Cook a timed 3-course meal calmly for friends or family."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "heat" },
+    { "fromNodeId": "heat", "toNodeId": "sauces" },
+    { "fromNodeId": "heat", "toNodeId": "mealprep" },
+    { "fromNodeId": "root", "toNodeId": "baking" },
+    { "fromNodeId": "sauces", "toNodeId": "dinner" },
+    { "fromNodeId": "baking", "toNodeId": "dinner" }
+  ]
+}

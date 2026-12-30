@@ -1,0 +1,65 @@
+{
+  "name": "System Design",
+  "enforceLocks": true,
+  "nodes": [
+    {
+      "id": "root",
+      "title": "HTTP & Networking",
+      "level": 0,
+      "iconKey": "code",
+      "notes": "DNS, TCP/TLS, REST vs gRPC, latency, and throughput basics.",
+      "checklist": [
+        { "id": "sd1", "text": "Trace a browser request end-to-end", "done": false }
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "Databases & Cache",
+      "level": 0,
+      "iconKey": "book",
+      "minParentLevel": 1,
+      "notes": "SQL vs NoSQL, indexing, replication, Redis, and cache invalidation."
+    },
+    {
+      "id": "queues",
+      "title": "Queues & Async",
+      "level": 0,
+      "iconKey": "bolt",
+      "minParentLevel": 1,
+      "notes": "Pub/sub, retries, dead-letter queues, and idempotency."
+    },
+    {
+      "id": "scaling",
+      "title": "Load Balancing",
+      "level": 0,
+      "iconKey": "rocket",
+      "minParentLevel": 1,
+      "notes": "Horizontal scaling, sharding, CDNs, and rate limiting."
+    },
+    {
+      "id": "observability",
+      "title": "Observability",
+      "level": 0,
+      "iconKey": "brain",
+      "minParentLevel": 1,
+      "notes": "Structured logs, metrics, tracing, SLOs, and alerting."
+    },
+    {
+      "id": "distributed",
+      "title": "Distributed Arch",
+      "level": 0,
+      "iconKey": "trophy",
+      "minParentLevel": 2,
+      "notes": "Practice designing chat, feed, URL shortener, and payment systems."
+    }
+  ],
+  "edges": [
+    { "fromNodeId": "root", "toNodeId": "storage" },
+    { "fromNodeId": "root", "toNodeId": "queues" },
+    { "fromNodeId": "root", "toNodeId": "scaling" },
+    { "fromNodeId": "storage", "toNodeId": "observability" },
+    { "fromNodeId": "queues", "toNodeId": "distributed" },
+    { "fromNodeId": "scaling", "toNodeId": "distributed" },
+    { "fromNodeId": "observability", "toNodeId": "distributed" }
+  ]
+}

@@ -20,6 +20,24 @@
       "nodeCount": 6
     },
     {
+      "id": "python_data_science",
+      "name": "Python & Data Science",
+      "category": "Programming",
+      "description": "Python basics, Pandas, visualization, SQL & statistics, ML foundations, and real projects.",
+      "author": "Libre SkillTree",
+      "file": "python_data_science.json",
+      "nodeCount": 6
+    },
+    {
+      "id": "system_design",
+      "name": "System Design",
+      "category": "Career",
+      "description": "Networking, databases, caching, queues, scaling, observability, and distributed architecture.",
+      "author": "Libre SkillTree",
+      "file": "system_design.json",
+      "nodeCount": 6
+    },
+    {
       "id": "linux_cli_mastery",
       "name": "Linux & CLI Mastery",
       "category": "Systems",
@@ -38,6 +56,33 @@
       "nodeCount": 5
     },
     {
+      "id": "mindfulness_habits",
+      "name": "Mindfulness & Focus",
+      "category": "Health",
+      "description": "Sleep hygiene, breathwork, meditation, digital minimalism, journaling, and deep focus.",
+      "author": "Libre SkillTree",
+      "file": "mindfulness_habits.json",
+      "nodeCount": 6
+    },
+    {
+      "id": "personal_finance",
+      "name": "Personal Finance",
+      "category": "Finance",
+      "description": "Budgeting, emergency savings, debt payoff, index investing, taxes, and long-term freedom.",
+      "author": "Libre SkillTree",
+      "file": "personal_finance.json",
+      "nodeCount": 6
+    },
+    {
+      "id": "cooking_basics",
+      "name": "Home Cooking Mastery",
+      "category": "Lifestyle",
+      "description": "Knife skills, heat & seasoning, sauces, meal prep, baking basics, and hosting dinner.",
+      "author": "Libre SkillTree",
+      "file": "cooking_basics.json",
+      "nodeCount": 6
+    },
+    {
       "id": "guitar_foundations",
       "name": "Guitar Foundations",
       "category": "Music",
@@ -45,6 +90,51 @@
       "author": "Libre SkillTree",
       "file": "guitar_foundations.json",
       "nodeCount": 5
+    },
+    {
+      "id": "digital_art_drawing",
+      "name": "Drawing & Illustration",
+      "category": "Creative",
+      "description": "Line control, perspective, shading, gesture & anatomy, color theory, and finished pieces.",
+      "author": "Libre SkillTree",
+      "file": "digital_art_drawing.json",
+      "nodeCount": 6
+    },
+    {
+      "id": "photography_foundations",
+      "name": "Photography",
+      "category": "Creative",
+      "description": "Exposure triangle, composition, natural lighting, portraits, editing, and building a portfolio.",
+      "author": "Libre SkillTree",
+      "file": "photography_foundations.json",
+      "nodeCount": 6
+    },
+    {
+      "id": "language_learning",
+      "name": "Learn Any Language",
+      "category": "Languages",
+      "description": "Sounds & script, top 500 words, grammar, listening, speaking, and natural conversations.",
+      "author": "Libre SkillTree",
+      "file": "language_learning.json",
+      "nodeCount": 6
+    },
+    {
+      "id": "public_speaking",
+      "name": "Public Speaking",
+      "category": "Career",
+      "description": "Manage nerves, craft strong openings, voice & pacing, storytelling, Q&A, and live talks.",
+      "author": "Libre SkillTree",
+      "file": "public_speaking.json",
+      "nodeCount": 6
+    },
+    {
+      "id": "chess_improvement",
+      "name": "Chess Improvement",
+      "category": "Games",
+      "description": "Basic checkmates, opening principles, tactics, endgames, game review, and steady rating growth.",
+      "author": "Libre SkillTree",
+      "file": "chess_improvement.json",
+      "nodeCount": 6
     }
   ]
 }
