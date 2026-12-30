@@ -31,25 +31,29 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _shareTreeImage() async {
     try {
-      RenderRepaintBoundary? boundary =
+      final RenderRepaintBoundary? boundary =
           _shareKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
 
       if (boundary == null) return;
 
-      ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-      ByteData? byteData = await image.toByteData(
+      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      final ByteData? byteData = await image.toByteData(
         format: ui.ImageByteFormat.png,
       );
-      Uint8List pngBytes = byteData!.buffer.asUint8List();
+      final Uint8List pngBytes = byteData!.buffer.asUint8List();
 
       final directory = await getTemporaryDirectory();
       final imagePath = await File('${directory.path}/skill_tree.png').create();
       await imagePath.writeAsBytes(pngBytes);
 
-      await Share.shareXFiles([
-        XFile(imagePath.path),
-      ], text: 'Check out my Skill Tree! Download now from mandalverse_labs');
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(imagePath.path)],
+          text:
+              'Check out my Skill Tree! Download now from mandalverse_labs',
+        ),
+      );
     } catch (e) {
       debugPrint("Error sharing image: $e");
     }
@@ -134,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               "Libre SkillTree",
                               style: TextStyle(
-                                color: Colors.white.withOpacity(0.8),
+                                color: Colors.white.withValues(alpha: 0.8),
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 fontFamily: 'Oxanium',

@@ -117,8 +117,8 @@ class SkillTreeScene extends GSprite {
     });
     stage!.onMouseScroll.add((e) {
       if (!enableZoom) return;
-      double delta = e.scrollDelta.y;
-      double scaleAmount = delta > 0 ? 0.9 : 1.1;
+      final double delta = e.scrollDelta.y;
+      final double scaleAmount = delta > 0 ? 0.9 : 1.1;
       camera.scale *= scaleAmount;
       camera.scale = (camera.scale * scaleAmount).clamp(0.1, 2.0);
     });
@@ -156,7 +156,7 @@ class SkillNode extends GSprite {
       levelName = "Master";
       ringColor = AppColors.masterRing;
     }
-    double ringRadius = 38;
+    final double ringRadius = 38;
     // Background circle
     bg = addChild(GShape());
     bg.graphics.beginFill(ringColor).drawCircle(0, 0, ringRadius).endFill();
@@ -184,7 +184,7 @@ class SkillNode extends GSprite {
     String formatLabel(String text) {
       if (text.length <= 15) return text;
 
-      List<String> words = text.split(' ');
+      final List<String> words = text.split(' ');
       String result = '';
       String currentLine = '';
 
@@ -214,7 +214,7 @@ class SkillNode extends GSprite {
     final formattedLabel = formatLabel(label);
     final nodeNameText = addChild(
       GText(
-        text: label,
+        text: formattedLabel,
         textStyle: const TextStyle(
           backgroundColor: AppColors.appBackground,
           fontFamily: 'Oxanium',

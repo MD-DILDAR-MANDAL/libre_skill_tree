@@ -58,7 +58,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
       y: 0,
       locked: true,
     );
-    SkillTreeModel currentTree = state.activeTree!;
+    final SkillTreeModel currentTree = state.activeTree!;
     currentTree.nodes = List<SkillNodeModel>.from(currentTree.nodes)
       ..add(newNode);
     currentTree.edges = List<SkillEdgeModel>.from(currentTree.edges)
@@ -73,7 +73,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     LoadInitialTreeData event,
     Emitter<SkillTreeState> emit,
   ) async {
-    List<SkillTreeModel>? trees = await repository.getAllTrees();
+    final List<SkillTreeModel> trees = await repository.getAllTrees();
     emit(SkillTreeState(activeTree: trees.isEmpty ? null : trees.first));
     if (kDebugMode) {
       debugPrint("loaded initial data");
@@ -85,12 +85,12 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     Emitter<SkillTreeState> emit,
   ) async {
     debugPrint("calling realignTree");
-    SkillTreeModel? tmpActiveTree = state.activeTree;
-    if (tmpActiveTree == null || tmpActiveTree!.nodes.isEmpty) return;
+    final SkillTreeModel? tmpActiveTree = state.activeTree;
+    if (tmpActiveTree == null || tmpActiveTree.nodes.isEmpty) return;
 
     double getSubtreeWidth(String parentId) {
       //extracting all the edges having parentId root
-      final children = tmpActiveTree!.edges
+      final children = tmpActiveTree.edges
           .where((e) => e.fromNodeId == parentId)
           .toList();
       // Base width for a single node
@@ -104,18 +104,18 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     }
 
     void positionNodes(String nodeId, double leftBoundary, double y) {
-      final node = tmpActiveTree!.nodes.firstWhere((n) => n.id == nodeId);
-      final childrenEdges = tmpActiveTree!.edges
+      final node = tmpActiveTree.nodes.firstWhere((n) => n.id == nodeId);
+      final childrenEdges = tmpActiveTree.edges
           .where((e) => e.fromNodeId == nodeId)
           .toList();
 
-      double subtreeWidth = getSubtreeWidth(nodeId);
+      final double subtreeWidth = getSubtreeWidth(nodeId);
       node.x = leftBoundary + (subtreeWidth / 2);
       node.y = y;
 
       double currentLeft = leftBoundary;
       for (var edge in childrenEdges) {
-        double childWidth = getSubtreeWidth(edge.toNodeId);
+        final double childWidth = getSubtreeWidth(edge.toNodeId);
         positionNodes(edge.toNodeId, currentLeft, y + 150);
         currentLeft += childWidth;
       }
@@ -123,20 +123,23 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
 
     // 3. Execute realignment
     // We treat the root as the center of its own universe
-    double rootWidth = getSubtreeWidth("root");
+    final double rootWidth = getSubtreeWidth("root");
     positionNodes("root", -(rootWidth / 2), 0);
 
     // 4. Save the calculated positions back to Isar
-    await repository.saveTree(tmpActiveTree!);
+    await repository.saveTree(tmpActiveTree);
     final updatedTrees = await repository.getAllTrees();
-    SkillTreeModel newTree = updatedTrees.firstWhere(
-      (t) => t.id == tmpActiveTree?.id,
+    final SkillTreeModel newTree = updatedTrees.firstWhere(
+      (t) => t.id == tmpActiveTree.id,
     );
     emit(SkillTreeState(activeTree: newTree));
   }
 
-  Future<void> onEditLevel(EditLevel event, Emitter emit) async {
-    SkillTreeModel currentTree = state.activeTree!;
+  Future<void> onEditLevel(
+    EditLevel event,
+    Emitter<SkillTreeState> emit,
+  ) async {
+    final SkillTreeModel currentTree = state.activeTree!;
 
     final SkillNodeModel levelNode = currentTree.nodes.firstWhere(
       (n) => n.id == event.nodeId,
@@ -155,7 +158,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
       default:
         levelNode.level = 0;
     }
-    List<SkillNodeModel> updatedNodes = [];
+    final List<SkillNodeModel> updatedNodes = [];
     for (SkillNodeModel node in currentTree.nodes) {
       if (node.id != event.nodeId) {
         updatedNodes.add(node);
@@ -199,7 +202,7 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     DeleteNode event,
     Emitter<SkillTreeState> emit,
   ) async {
-    String nodeId = event.nodeId;
+    final String nodeId = event.nodeId;
 
     // if (nodeId == "root") {
     //   widget.repository.deleteTree(activeTree!.name);
@@ -207,10 +210,10 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
     //   return;
     // }
 
-    SkillTreeModel? tmpActiveTree = state.activeTree;
+    final SkillTreeModel? tmpActiveTree = state.activeTree;
 
     if (nodeId == "root") {
-      repository.deleteTree(tmpActiveTree!.name);
+      await repository.deleteTree(tmpActiveTree!.name);
       emit(SkillTreeState(activeTree: null));
       return;
     }
@@ -223,19 +226,19 @@ class SkillTreeBloc extends Bloc<SkillTreeEvent, SkillTreeState> {
       for (var edge in tmpActiveTree!.edges) {
         if (edge.fromNodeId == nodeId && edge.toNodeId != '') {
           deletedNodes.add(edge.toNodeId);
-          deleteNode(edge.toNodeId);
+          await deleteNode(edge.toNodeId);
         }
       }
 
-      tmpActiveTree!.nodes = tmpActiveTree!.nodes
+      tmpActiveTree.nodes = tmpActiveTree.nodes
           .where((n) => deletedNodes.contains(n.id) != true)
           .toList();
 
-      tmpActiveTree!.edges = tmpActiveTree!.edges
+      tmpActiveTree.edges = tmpActiveTree.edges
           .where((e) => e.fromNodeId != nodeId && e.toNodeId != nodeId)
           .toList();
 
-      await repository.saveTree(tmpActiveTree!);
+      await repository.saveTree(tmpActiveTree);
     }
 
     await deleteNode(nodeId);

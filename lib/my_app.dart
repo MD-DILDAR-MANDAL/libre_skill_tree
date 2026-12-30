@@ -20,7 +20,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    SkillTreeRepository repository = widget.repository;
+    final SkillTreeRepository repository = widget.repository;
     return MultiBlocProvider(
       providers: [
         BlocProvider<SkillTreeBloc>(
@@ -61,7 +61,7 @@ class _AppNavigationState extends State<AppNavigation> {
         selectedIndex: currentPageIndex,
         onDestinationSelected: (index) =>
             setState(() => currentPageIndex = index),
-        destinations: [
+        destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined, color: Colors.blueGrey),
             selectedIcon: Icon(Icons.home, color: Colors.white),
@@ -73,7 +73,7 @@ class _AppNavigationState extends State<AppNavigation> {
             label: 'Skill tree',
           ),
         ],
-        labelTextStyle: WidgetStateProperty<TextStyle>.fromMap(
+        labelTextStyle: const WidgetStateProperty<TextStyle>.fromMap(
           <WidgetStatesConstraint, TextStyle>{
             WidgetState.selected: TextStyle(
               color: Colors.deepOrangeAccent,

@@ -35,7 +35,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
   }
 
   Future<void> _exportJson() async {
-    SkillTreeState state = BlocProvider.of<SkillTreeBloc>(context).state;
+    final SkillTreeState state = BlocProvider.of<SkillTreeBloc>(context).state;
 
     if (state.activeTree == null) return;
     final jsonStr = jsonEncode(state.activeTree!.toJson());
@@ -50,10 +50,10 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          duration: Duration(seconds: 6),
+          duration: const Duration(seconds: 6),
           content: Text(
             "JSON copied to clipboard \n file at location: \n $path",
-            style: TextStyle(fontSize: 20),
+            style: const TextStyle(fontSize: 20),
           ),
         ),
       );
@@ -68,8 +68,8 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
     return showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: Center(
-          child: const Text(
+        title: const Center(
+          child: Text(
             "Rename Node",
             style: TextStyle(
               color: AppColors.appBackground,
@@ -103,7 +103,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
   }
 
   void _onNodeTapped(BuildContext context, String nodeId) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       builder: (_) => SafeArea(
         child: Column(
@@ -193,7 +193,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                 );
                 Navigator.pop(context);
               },
-              child: OptionTile(color: AppColors.rootRing, title: "Root"),
+              child: const OptionTile(color: AppColors.rootRing, title: "Root"),
             ),
             SimpleDialogOption(
               onPressed: () {
@@ -203,7 +203,10 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
 
                 Navigator.pop(context);
               },
-              child: OptionTile(color: AppColors.rookieRing, title: "Rookie"),
+              child: const OptionTile(
+                color: AppColors.rookieRing,
+                title: "Rookie",
+              ),
             ),
             SimpleDialogOption(
               onPressed: () {
@@ -212,7 +215,10 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                 );
                 Navigator.pop(context);
               },
-              child: OptionTile(color: AppColors.veteranRing, title: "Veteran"),
+              child: const OptionTile(
+                color: AppColors.veteranRing,
+                title: "Veteran",
+              ),
             ),
             SimpleDialogOption(
               onPressed: () {
@@ -221,7 +227,10 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                 );
                 Navigator.pop(context);
               },
-              child: OptionTile(color: AppColors.masterRing, title: "Master"),
+              child: const OptionTile(
+                color: AppColors.masterRing,
+                title: "Master",
+              ),
             ),
           ],
         );
@@ -239,7 +248,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
         appBar: AppBar(
           backgroundColor: AppColors.appBackground,
           foregroundColor: Colors.white,
-          title: Text(
+          title: const Text(
             "Libre SkillTree",
             style: TextStyle(
               letterSpacing: 3,
