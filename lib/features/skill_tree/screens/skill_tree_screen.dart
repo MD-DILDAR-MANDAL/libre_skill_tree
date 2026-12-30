@@ -10,6 +10,7 @@ import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_state.dart'
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_graph.dart';
 import 'package:libre_skill_tree/features/skill_tree/graphx/skill_tree_graphics.dart';
 import 'package:libre_skill_tree/features/skill_tree/repository/skill_tree_repository.dart';
+import 'package:libre_skill_tree/features/skill_tree/widgets/ai_generator_sheet.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/community_gallery_sheet.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/node_detail_sheet.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/tree_dialogs.dart';
@@ -42,8 +43,8 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
     return BlocBuilder<SkillTreeBloc, SkillTreeState>(
       builder: (context, state) {
         final activeTree = state.activeTree;
-        final bgColor =
-            state.oledMode ? Colors.black : AppColors.appBackground;
+        final palette = AppPalette.of(oledMode: state.oledMode);
+        final bgColor = palette.background;
         final hasActiveFilter =
             _searchQuery.trim().isNotEmpty || _filter != SkillTreeFilter.all;
         Set<String>? dimmedNodeIds;
@@ -181,7 +182,9 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                 PopupMenuButton<String>(
                   color: AppColors.surfaceCard,
                   onSelected: (value) async {
-                    if (value == 'community') {
+                    if (value == 'ai') {
+                      await showAiGeneratorSheet(context);
+                    } else if (value == 'community') {
                       await showCommunityGallerySheet(context);
                     } else if (value == 'import') {
                       await showImportJsonDialog(context);
@@ -230,6 +233,13 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                         ),
                       ),
                     ],
+                    const PopupMenuItem(
+                      value: 'ai',
+                      child: Text(
+                        'Generate with AI',
+                        style: TextStyle(color: AppColors.accentAmber),
+                      ),
+                    ),
                     const PopupMenuItem(
                       value: 'community',
                       child: Text(
@@ -322,6 +332,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen> {
                               highlightNodeId: state.lastLeveledUpNodeId,
                               dimmedNodeIds: dimmedNodeIds,
                               labelBackgroundColor: bgColor,
+                              nodeInnerFillColor: palette.surface,
                             ),
                           ),
                         ),

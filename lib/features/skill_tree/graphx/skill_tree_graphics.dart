@@ -29,6 +29,7 @@ class SkillTreeScene extends GSprite {
   final String? highlightNodeId;
   final Set<String>? dimmedNodeIds;
   final Color labelBackgroundColor;
+  final Color nodeInnerFillColor;
   final SkillTreeSceneController? controller;
 
   SkillTreeScene(
@@ -39,6 +40,7 @@ class SkillTreeScene extends GSprite {
     this.highlightNodeId,
     this.dimmedNodeIds,
     this.labelBackgroundColor = AppColors.appBackground,
+    this.nodeInnerFillColor = AppColors.backgroundDark,
     this.controller,
   });
 
@@ -113,6 +115,7 @@ class SkillTreeScene extends GSprite {
           locked: skill.locked,
           iconKey: skill.iconKey,
           labelBackgroundColor: labelBackgroundColor,
+          innerFillColor: nodeInnerFillColor,
           checklistDone: skill.checklist.where((item) => item.done).length,
           checklistTotal: skill.checklist.length,
           highlight: highlightNodeId == skill.id,
@@ -258,6 +261,7 @@ class SkillNode extends GSprite {
   final bool locked;
   final String iconKey;
   final Color labelBackgroundColor;
+  final Color innerFillColor;
   final int checklistDone;
   final int checklistTotal;
   final bool highlight;
@@ -275,6 +279,7 @@ class SkillNode extends GSprite {
     this.locked = false,
     this.iconKey = '',
     this.labelBackgroundColor = AppColors.appBackground,
+    this.innerFillColor = AppColors.backgroundDark,
     this.checklistDone = 0,
     this.checklistTotal = 0,
     this.highlight = false,
@@ -320,7 +325,7 @@ class SkillNode extends GSprite {
 
     // Inner dark badge core so level text is crisp.
     bg.graphics
-        .beginFill(locked ? AppColors.lockedFill : AppColors.backgroundDark)
+        .beginFill(locked ? AppColors.lockedFill : innerFillColor)
         .drawCircle(0, 0, ringRadius - 10)
         .endFill();
 

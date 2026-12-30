@@ -11,6 +11,7 @@ import 'package:libre_skill_tree/features/skill_tree/bloc/skill_tree_event.dart'
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_json.dart';
 import 'package:libre_skill_tree/features/skill_tree/domain/skill_tree_templates.dart';
 import 'package:libre_skill_tree/features/skill_tree/models/skill_tree_model.dart';
+import 'package:libre_skill_tree/features/skill_tree/widgets/ai_generator_sheet.dart';
 import 'package:libre_skill_tree/features/skill_tree/widgets/community_gallery_sheet.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -60,6 +61,16 @@ Future<void> showCreateTreeDialog(BuildContext context) async {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    _TemplateOptionTile(
+                      title: 'Generate with AI',
+                      subtitle: 'Free Prompt Builder or BYOK (Gemini / OpenAI / Ollama)',
+                      selected: false,
+                      onTap: () {
+                        Navigator.pop(dialogContext);
+                        showAiGeneratorSheet(context);
+                      },
+                    ),
+                    const SizedBox(height: 6),
                     _TemplateOptionTile(
                       title: 'Browse Community Gallery',
                       subtitle: 'Download open-source roadmaps from GitHub',
